@@ -71,6 +71,9 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-top-rank: var(--top-rank);
+  --color-top-rank-bright: var(--top-rank-bright);
+  --color-primary-text: var(--primary-text);
+  --color-hot: var(--hot);
   --color-subtle: var(--subtle);
   --color-success: var(--success);
   --color-danger: var(--danger);
@@ -115,6 +118,11 @@
   /* Demon list palette carried over from the original site */
   /* Names of the top 3 levels: bright yellow on dark, a readable gold on white */
   --top-rank: oklch(0.6 0.14 85);
+  /* Always-bright yellow for names drawn over a video banner */
+  --top-rank-bright: oklch(0.91 0.19 100);
+  /* Primary as readable text on panels */
+  --primary-text: oklch(0.5453 0.2155 309.97);
+  --hot: oklch(0.62 0.17 50);
   --subtle: oklch(0.738 0 0);
   --success: oklch(0.6746 0.193 148.44);
   --danger: oklch(0.5482 0.225 29.23);
@@ -126,6 +134,8 @@
 
 .dark {
   color-scheme: dark;
+  --primary-text: oklch(0.76 0.15 310);
+  --hot: oklch(0.78 0.15 60);
   --top-rank: oklch(0.91 0.19 100);
   --background: oklch(0.2249 0.0078 297.21);
   --foreground: oklch(1 0 0);
@@ -487,54 +497,6 @@
   .page-list .meta-container {
     padding-right: 2rem;
   }
-  .page-list .list {
-    table-layout: auto;
-  }
-  .page-list .list .rank {
-    text-align: end;
-    padding-right: 1rem;
-  }
-  .page-list .list .level {
-    width: 100%;
-  }
-  .page-list .list .level button {
-    background-color: var(--background);
-    color: var(--foreground);
-    border: none;
-    border-radius: 0.5rem;
-    padding: 1rem;
-    text-align: start;
-    word-break: normal;
-    overflow-wrap: anywhere;
-    cursor: pointer;
-  }
-  .page-list .list .level.error button {
-    color: var(--destructive);
-    cursor: not-allowed;
-    text-decoration: line-through;
-  }
-  .page-list .list .level button:hover {
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-  }
-  .page-list .list .level.active button {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-  }
-  .page-list .list .level-row {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .page-list .list tr.top .rank p,
-  .page-list .list tr.top .level button,
-  .page-list .list tr.top .level button:hover,
-  .page-list .list tr.top .level.active button {
-    color: var(--top-rank);
-  }
-  .page-list .list tr.top .type-label-lg {
-    font-weight: 700;
-  }
   .page-list .difficulty-face {
     height: 1.75rem;
     width: auto;
@@ -568,7 +530,15 @@
     grid-auto-rows: max-content;
     gap: 1rem;
   }
+  .page-list .level-container .level .level-authors {
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
   .page-list .level-container .level .video {
+    width: 100%;
+    border-radius: 0.75rem;
     aspect-ratio: 16/9;
   }
   .page-list .level-container .level .stats {
@@ -639,6 +609,15 @@
     color: var(--destructive-foreground);
     border-radius: 0.5rem;
   }
+  .page-list .meta .panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
   .page-list .meta .editors {
     display: flex;
     flex-direction: column;
@@ -689,74 +668,317 @@
   .page-leaderboard .board-container {
     padding-inline: 1rem;
   }
-  .page-leaderboard .board {
-    table-layout: auto;
-    display: block;
-    width: 100%;
-  }
-  .page-leaderboard .board .rank {
-    padding-block: 1rem;
-    text-align: end;
-  }
-  .page-leaderboard .board .total {
-    padding: 1rem;
-    text-align: end;
-  }
-  .page-leaderboard .board .user {
-    width: 100%;
-  }
-  .page-leaderboard .board .user button {
-    background-color: var(--background);
-    color: var(--foreground);
-    border: none;
-    border-radius: 0.5rem;
-    padding: 1rem;
-    text-align: start;
-    word-break: normal;
-    overflow-wrap: anywhere;
-  }
-  .page-leaderboard .board .user button:hover {
-    background-color: var(--accent);
-    color: var(--accent-foreground);
-    cursor: pointer;
-  }
-  .page-leaderboard .board .user.active button {
-    background-color: var(--primary);
-    color: var(--primary-foreground);
-  }
   .page-leaderboard .player {
     display: flex;
     flex-direction: column;
-    gap: 2rem;
-    padding-right: 2rem;
+    gap: 1.5rem;
+    margin-right: 2rem;
+    padding: 2rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
   }
-  .page-leaderboard .player .table {
-    table-layout: auto;
-    width: 100%;
-  }
-  .page-leaderboard .player .table tr {
+  .page-leaderboard .player-head {
+    padding-bottom: 1.5rem;
+    text-align: center;
     border-bottom: 1px solid var(--border);
   }
-  .page-leaderboard .player .table tr td:not(:last-child) {
-    padding-right: 2rem;
+  .page-leaderboard .player-head h1 {
+    font-size: 30px;
+    line-height: 36px;
+    letter-spacing: -0.5px;
+    overflow-wrap: anywhere;
   }
-  .page-leaderboard .player .table p,
-  .page-leaderboard .player .table a {
-    padding-block: 1rem;
+  .page-leaderboard .stat-tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
   }
-  .page-leaderboard .player .table .rank,
-  .page-leaderboard .player .table .score {
-    white-space: nowrap;
+  .page-leaderboard .stat-tiles .tile {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-width: 0;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--background);
   }
-  .page-leaderboard .player .table .rank p,
-  .page-leaderboard .player .table .score p {
-    text-align: end;
+  .page-leaderboard .stat-tiles .tile > div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    min-width: 0;
   }
-  .page-leaderboard .player .table .level {
+  .page-leaderboard .stat-tiles .tile strong {
+    font-family: var(--font-display);
+    font-size: 22px;
+    line-height: 1.1;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .page-leaderboard .stat-tiles .tile > div > span {
+    font-family: var(--font-display);
+    font-size: 15px;
+    line-height: 1.2;
+    color: var(--subtle);
+  }
+  .page-leaderboard .stat-tiles .tile-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.5rem;
+  }
+  .page-leaderboard .stat-tiles .tile-icon svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .page-leaderboard .stat-tiles .tile-icon--rank {
+    color: var(--top-rank);
+    background-color: color-mix(in oklab, var(--top-rank) 18%, transparent);
+  }
+  .page-leaderboard .stat-tiles .tile-icon--score {
+    color: var(--primary-text);
+    background-color: color-mix(in oklab, var(--primary) 20%, transparent);
+  }
+  .page-leaderboard .stat-tiles .tile-icon--skill {
+    color: var(--success);
+    background-color: color-mix(in oklab, var(--success) 18%, transparent);
+  }
+  .page-leaderboard .hardest {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    row-gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-radius: 0.75rem;
+    background-color: color-mix(in oklab, var(--hot) 12%, var(--accent));
+    border: 1px solid color-mix(in oklab, var(--hot) 45%, transparent);
+    transition: border-color 100ms ease;
+  }
+  .page-leaderboard .hardest:hover {
+    border-color: var(--hot);
+  }
+  .page-leaderboard .hardest-label {
+    grid-column: 1 / span 2;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1.2;
+    font-weight: 700;
+    color: var(--hot);
+  }
+  .page-leaderboard .hardest-label svg,
+  .page-leaderboard .hardest-arrow {
+    width: 1.25rem;
+    height: 1.25rem;
+    color: var(--hot);
+  }
+  .page-leaderboard .hardest-level {
+    font-family: var(--font-display);
+    font-size: 20px;
+    line-height: 1.2;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .page-leaderboard .hardest-level b {
+    color: var(--hot);
+    margin-right: 0.25rem;
+  }
+  .page-leaderboard .level-group {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--background);
+  }
+  .page-leaderboard .level-group header {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .page-leaderboard .level-group header svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--primary-text);
+  }
+  .page-leaderboard .level-group header h2 {
+    flex: 1;
+    font-size: 18px;
+    line-height: 24px;
+    letter-spacing: 0;
+  }
+  .page-leaderboard .level-group .count {
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1.2;
+    font-weight: 700;
+  }
+  .page-leaderboard .level-group .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .page-leaderboard .level-group .chip {
+    padding: 0.45rem 0.8rem;
+    border-radius: 0.5rem;
+    border: 1px solid var(--border);
+    background-color: var(--accent);
+    font-family: var(--font-display);
+    font-size: 16px;
+    line-height: 1.2;
+    font-weight: 500;
+    transition: border-color 100ms ease;
+  }
+  .page-leaderboard .level-group .chip:hover {
+    border-color: var(--primary);
+  }
+
+  /* ---------- Search bar and pick list (levels and players) ---------- */
+  .pick-search {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    padding-bottom: 0.75rem;
+    background-color: var(--background);
+  }
+  .pick-search label {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.8rem 1rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+    transition: border-color 100ms ease;
+  }
+  .pick-search label:focus-within {
+    border-color: var(--primary);
+  }
+  .pick-search svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    color: var(--subtle);
+  }
+  .pick-search input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--foreground);
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 20px;
+    font-weight: 500;
+  }
+  .pick-search input::placeholder {
+    color: var(--subtle);
+  }
+  .pick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .pick-item {
+    position: relative;
     width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    overflow: hidden;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: var(--foreground);
+    text-align: start;
+    cursor: pointer;
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 22px;
+    font-weight: 500;
+    transition:
+      background-color 100ms ease,
+      border-color 100ms ease;
   }
-  .page-leaderboard .player .table a:hover {
-    text-decoration: underline;
+  .pick-item:hover {
+    background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+  }
+  .pick-item.is-active {
+    border-color: var(--primary);
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  .pick-rank {
+    min-width: 2.25rem;
+    font-weight: 700;
+    color: var(--primary-text);
+  }
+  .pick-name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .pick-score {
+    flex-shrink: 0;
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+    color: var(--subtle);
+  }
+  .pick-item.is-top .pick-rank,
+  .pick-item.is-top .pick-name {
+    font-weight: 700;
+    color: var(--top-rank);
+  }
+  .pick-item.is-error .pick-name {
+    color: var(--destructive);
+    text-decoration: line-through;
+  }
+  .pick-item.has-banner {
+    min-height: 6rem;
+    align-items: flex-end;
+  }
+  .pick-item.has-banner .pick-banner {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .pick-item.has-banner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, oklch(0 0 0 / 88%), oklch(0 0 0 / 20%));
+  }
+  .pick-item.has-banner > span,
+  .pick-item.has-banner > .difficulty-face {
+    position: relative;
+    z-index: 1;
+  }
+  .pick-item.has-banner .pick-rank,
+  .pick-item.has-banner .pick-name {
+    color: var(--top-rank-bright);
+  }
+  .pick-item.has-banner.is-active {
+    box-shadow: 0 0 0 1px var(--primary);
+  }
+  .pick-empty {
+    padding: 1rem;
+    color: var(--subtle);
   }
 
   /* ---------- Roulette page ---------- */

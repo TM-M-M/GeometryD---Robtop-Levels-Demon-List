@@ -1,5 +1,16 @@
 import { createFileRoute, useHydrated } from "@tanstack/react-router";
-import { useState } from "react";
+import {
+  ChevronRight,
+  Flame,
+  Search,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  TrendingUp,
+  Trophy,
+  Zap,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { getLeaderboard, type CompletionScore } from "@/lib/content";
 
@@ -18,48 +29,80 @@ export const Route = createFileRoute("/leaderboard")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  // ?q= keeps a player search in the address so it can be shared or reloaded.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+    const q = search["q"];
+    return typeof q === "string" && q ? { q } : {};
+  },
   component: LeaderboardPage,
 });
 
-function ScoreTable({
-  scores,
+type ScoreItem = CompletionScore & { percent?: number };
+
+function LevelGroup({
+  icon,
+  title,
+  items,
   format,
 }: {
-  scores: (CompletionScore & { percent?: number })[];
+  icon: ReactNode;
+  title: string;
+  items: ScoreItem[];
   format: (value: number) => string;
 }) {
+  if (items.length === 0) return null;
   return (
-    <table className="table">
-      <tbody>
-        {scores.map((item) => (
-          <tr key={`${item.rank}-${item.link}`}>
-            <td className="rank">
-              <p>#{item.rank}</p>
-            </td>
-            <td className="level">
-              <a className="type-label-lg" target="_blank" rel="noreferrer" href={item.link}>
-                {item.percent === undefined ? item.level : `${item.percent}% ${item.level}`}
-              </a>
-            </td>
-            <td className="score">
-              <p>+{format(item.score)}</p>
-            </td>
-          </tr>
+    <section className="level-group">
+      <header>
+        {icon}
+        <h2>{title}</h2>
+        <span className="count">{items.length}</span>
+      </header>
+      <div className="chips">
+        {items.map((item) => (
+          <a
+            key={`${item.rank}-${item.link}`}
+            className="chip"
+            href={item.link}
+            target="_blank"
+            rel="noreferrer"
+            title={`#${item.rank} · +${format(item.score)} points`}
+          >
+            {item.percent === undefined ? item.level : `${item.percent}% ${item.level}`}
+          </a>
         ))}
-      </tbody>
-    </table>
+      </div>
+    </section>
   );
 }
 
 function LeaderboardPage() {
   const { leaderboard, errors } = getLeaderboard();
-  const [selected, setSelected] = useState(0);
+  const [selectedUser, setSelectedUser] = useState(leaderboard[0]?.user ?? "");
+  const { q = "" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [query, setQuery] = useState(q);
   // Numbers follow the visitor's own number format once the page is live in their browser.
   const hydrated = useHydrated();
   const format = (value: number) =>
     value.toLocaleString(hydrated ? undefined : "en-US", { minimumFractionDigits: 3 });
 
-  const entry = leaderboard[selected];
+  const onSearch = (value: string) => {
+    setQuery(value);
+    void navigate({ to: ".", search: value.trim() ? { q: value } : {}, replace: true });
+  };
+
+  const needle = query.trim().toLowerCase();
+  const visible = leaderboard
+    .map((row, i) => ({ row, rank: i + 1 }))
+    .filter(({ row }) => row.user.toLowerCase().includes(needle));
+
+  const selectedIndex = leaderboard.findIndex((row) => row.user === selectedUser);
+  const entry = leaderboard[selectedIndex];
+  // Hardest = the highest-placed level the player has verified or fully completed.
+  const hardest = entry
+    ? [...entry.verified, ...entry.completed].sort((a, b) => a.rank - b.rank)[0]
+    : undefined;
 
   return (
     <main className="dl-page page-leaderboard-container">
@@ -73,40 +116,103 @@ function LeaderboardPage() {
           ) : null}
         </div>
         <div className="board-container">
-          <table className="board">
-            <tbody>
-              {leaderboard.map((row, i) => (
-                <tr key={row.user}>
-                  <td className="rank">
-                    <p className="type-label-lg">#{i + 1}</p>
-                  </td>
-                  <td className="total">
-                    <p className="type-label-lg">{format(row.total)}</p>
-                  </td>
-                  <td className={`user${selected === i ? " active" : ""}`}>
-                    <button type="button" onClick={() => setSelected(i)}>
-                      <span className="type-label-lg">{row.user}</span>
-                    </button>
-                  </td>
-                </tr>
+          <div className="pick-search">
+            <label>
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => onSearch(event.currentTarget.value)}
+                placeholder="Search players..."
+                aria-label="Search players"
+              />
+            </label>
+          </div>
+          {visible.length > 0 ? (
+            <ol className="pick-list">
+              {visible.map(({ row, rank }) => (
+                <li key={row.user}>
+                  <button
+                    type="button"
+                    className={`pick-item${row.user === selectedUser ? " is-active" : ""}`}
+                    onClick={() => setSelectedUser(row.user)}
+                  >
+                    <span className="pick-rank">#{rank}</span>
+                    <span className="pick-name">{row.user}</span>
+                    <span className="pick-score">{format(row.total)}</span>
+                  </button>
+                </li>
               ))}
-            </tbody>
-          </table>
+            </ol>
+          ) : (
+            <p className="pick-empty">No players match “{query.trim()}”.</p>
+          )}
         </div>
         <div className="player-container">
           {entry ? (
             <div className="player">
-              <h1>
-                #{selected + 1} {entry.user}
-              </h1>
-              <h3>{entry.total}</h3>
-              <h3 className="skill-points">Skill Points: {entry.skillPoints.toFixed(2)}%</h3>
-              {entry.verified.length > 0 ? <h2>Verified ({entry.verified.length})</h2> : null}
-              <ScoreTable scores={entry.verified} format={format} />
-              {entry.completed.length > 0 ? <h2>Completed ({entry.completed.length})</h2> : null}
-              <ScoreTable scores={entry.completed} format={format} />
-              {entry.progressed.length > 0 ? <h2>Progressed ({entry.progressed.length})</h2> : null}
-              <ScoreTable scores={entry.progressed} format={format} />
+              <div className="player-head">
+                <h1>{entry.user}</h1>
+              </div>
+              <div className="stat-tiles">
+                <div className="tile">
+                  <span className="tile-icon tile-icon--rank">
+                    <Trophy aria-hidden="true" />
+                  </span>
+                  <div>
+                    <strong>#{selectedIndex + 1}</strong>
+                    <span>Rank</span>
+                  </div>
+                </div>
+                <div className="tile">
+                  <span className="tile-icon tile-icon--score">
+                    <Sparkles aria-hidden="true" />
+                  </span>
+                  <div>
+                    <strong>{format(entry.total)}</strong>
+                    <span>Score</span>
+                  </div>
+                </div>
+                <div className="tile">
+                  <span className="tile-icon tile-icon--skill">
+                    <Zap aria-hidden="true" />
+                  </span>
+                  <div>
+                    <strong className="skill-points">{entry.skillPoints.toFixed(2)}%</strong>
+                    <span>Skill Points</span>
+                  </div>
+                </div>
+              </div>
+              {hardest ? (
+                <a className="hardest" href={hardest.link} target="_blank" rel="noreferrer">
+                  <span className="hardest-label">
+                    <Flame aria-hidden="true" />
+                    Hardest level
+                  </span>
+                  <span className="hardest-level">
+                    <b>#{hardest.rank}</b> {hardest.level}
+                  </span>
+                  <ChevronRight className="hardest-arrow" aria-hidden="true" />
+                </a>
+              ) : null}
+              <LevelGroup
+                icon={<ShieldCheck aria-hidden="true" />}
+                title="Verified"
+                items={entry.verified}
+                format={format}
+              />
+              <LevelGroup
+                icon={<Star aria-hidden="true" />}
+                title="Completed"
+                items={entry.completed}
+                format={format}
+              />
+              <LevelGroup
+                icon={<TrendingUp aria-hidden="true" />}
+                title="Progressed"
+                items={entry.progressed}
+                format={format}
+              />
             </div>
           ) : null}
         </div>

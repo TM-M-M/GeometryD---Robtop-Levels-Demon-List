@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Search } from "lucide-react";
 import { useState } from "react";
 
 import codeDark from "@/assets/icons/code-dark.svg";
@@ -27,7 +28,7 @@ import demonMedium from "@/assets/difficulties/demon-medium.png.asset.json";
 import { ThemedIcon } from "@/components/themed-icon";
 import { getEditors, getList, type Difficulty, type Level } from "@/lib/content";
 import { score } from "@/lib/score";
-import { embed } from "@/lib/video";
+import { embed, getThumbnailFromId, getYoutubeIdFromUrl } from "@/lib/video";
 
 const TITLE = "Robtop Levels Demon List";
 const DESCRIPTION =
@@ -46,6 +47,11 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  // ?q= keeps a level search in the address so it can be shared or reloaded.
+  validateSearch: (search: Record<string, unknown>): { q?: string } => {
+    const q = search["q"];
+    return typeof q === "string" && q ? { q } : {};
+  },
   component: ListPage,
 });
 
@@ -82,7 +88,7 @@ function DifficultyFace({ difficulty }: { difficulty: Difficulty }) {
   );
 }
 
-/** How many levels from the top get the highlighted name. */
+/** How many levels from the top get the highlighted name and video banner. */
 const TOP_COUNT = 3;
 
 const requirements = [
@@ -144,6 +150,22 @@ function ListPage() {
   const list = getList();
   const editors = getEditors();
   const [selected, setSelected] = useState(0);
+  const { q = "" } = Route.useSearch();
+  const navigate = Route.useNavigate();
+  const [query, setQuery] = useState(q);
+
+  const onSearch = (value: string) => {
+    setQuery(value);
+    void navigate({ to: ".", search: value.trim() ? { q: value } : {}, replace: true });
+  };
+
+  // Matches keep their place on the list, so results always read hardest to easiest.
+  const needle = query.trim().toLowerCase();
+  const visible = list
+    .map((entry, i) => ({ entry, i }))
+    .filter(({ entry }) =>
+      (entry.level ? entry.level.name : entry.error).toLowerCase().includes(needle),
+    );
 
   const level = list[selected]?.level ?? null;
   const rank = selected + 1;
@@ -154,33 +176,56 @@ function ListPage() {
   return (
     <main className="dl-page page-list">
       <div className="list-container">
-        <table className="list">
-          <tbody>
-            {list.map((entry, i) => {
+        <div className="pick-search">
+          <label>
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              value={query}
+              onChange={(event) => onSearch(event.currentTarget.value)}
+              placeholder="Search levels..."
+              aria-label="Search levels"
+            />
+          </label>
+        </div>
+        {visible.length > 0 ? (
+          <ol className="pick-list">
+            {visible.map(({ entry, i }) => {
               const isTop = i < TOP_COUNT;
-              const difficulty = entry.level?.difficulty;
+              const banner =
+                isTop && entry.level
+                  ? getThumbnailFromId(getYoutubeIdFromUrl(entry.level.verification))
+                  : null;
+              const classes = [
+                "pick-item",
+                selected === i ? "is-active" : "",
+                isTop ? "is-top" : "",
+                banner ? "has-banner" : "",
+                entry.level ? "" : "is-error",
+              ]
+                .filter(Boolean)
+                .join(" ");
               return (
-                <tr key={entry.level?.path ?? entry.error} className={isTop ? "top" : undefined}>
-                  <td className="rank">
-                    <p className="type-label-lg">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</p>
-                  </td>
-                  <td
-                    className={`level${selected === i ? " active" : ""}${entry.level ? "" : " error"}`}
-                  >
-                    <div className="level-row">
-                      <button type="button" onClick={() => setSelected(i)}>
-                        <span className="type-label-lg">
-                          {entry.level?.name ?? `Error (${entry.error}.json)`}
-                        </span>
-                      </button>
-                      {difficulty ? <DifficultyFace difficulty={difficulty} /> : null}
-                    </div>
-                  </td>
-                </tr>
+                <li key={entry.level?.path ?? entry.error}>
+                  <button type="button" className={classes} onClick={() => setSelected(i)}>
+                    {banner ? (
+                      <img className="pick-banner" src={banner} alt="" width={320} height={180} />
+                    ) : null}
+                    <span className="pick-rank">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</span>
+                    <span className="pick-name">
+                      {entry.level?.name ?? `Error (${entry.error}.json)`}
+                    </span>
+                    {entry.level?.difficulty ? (
+                      <DifficultyFace difficulty={entry.level.difficulty} />
+                    ) : null}
+                  </button>
+                </li>
               );
             })}
-          </tbody>
-        </table>
+          </ol>
+        ) : (
+          <p className="pick-empty">No levels match “{query.trim()}”.</p>
+        )}
       </div>
       <div className="level-container">
         {level ? (
@@ -277,35 +322,39 @@ function ListPage() {
               </a>
             </p>
           </div>
-          <h3>List Editors</h3>
-          <ol className="editors">
-            {editors.map((editor) => {
-              const icon = roleIcons[editor.role];
-              return (
-                <li key={`${editor.role}-${editor.name}`}>
-                  {icon ? (
-                    <ThemedIcon light={icon.light} dark={icon.dark} alt={editor.role} />
-                  ) : null}
-                  {editor.link ? (
-                    <a
-                      className="type-label-lg link"
-                      target="_blank"
-                      rel="noreferrer"
-                      href={editor.link}
-                    >
-                      {editor.name}
-                    </a>
-                  ) : (
-                    <p>{editor.name}</p>
-                  )}
-                </li>
-              );
-            })}
-          </ol>
-          <h3>Submission Requirements</h3>
-          {requirements.map((requirement) => (
-            <p key={requirement}>{requirement}</p>
-          ))}
+          <section className="panel">
+            <h3>List Editors</h3>
+            <ol className="editors">
+              {editors.map((editor) => {
+                const icon = roleIcons[editor.role];
+                return (
+                  <li key={`${editor.role}-${editor.name}`}>
+                    {icon ? (
+                      <ThemedIcon light={icon.light} dark={icon.dark} alt={editor.role} />
+                    ) : null}
+                    {editor.link ? (
+                      <a
+                        className="type-label-lg link"
+                        target="_blank"
+                        rel="noreferrer"
+                        href={editor.link}
+                      >
+                        {editor.name}
+                      </a>
+                    ) : (
+                      <p>{editor.name}</p>
+                    )}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+          <section className="panel requirements">
+            <h3>Submission Requirements</h3>
+            {requirements.map((requirement) => (
+              <p key={requirement}>{requirement}</p>
+            ))}
+          </section>
         </div>
       </div>
     </main>
