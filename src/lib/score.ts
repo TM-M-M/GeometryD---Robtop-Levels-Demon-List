@@ -28,6 +28,15 @@ export function score(rank: number, percent: number, minPercent: number): number
   return Math.max(round(value), 0);
 }
 
+/**
+ * Skill Points: every completed level adds its "points when completed" divided by 75,
+ * shown as a percentage and never above 100%.
+ */
+export function skillPoints(completionScores: number[]): number {
+  const percent = completionScores.reduce((sum, value) => sum + value / 75, 0);
+  return Math.min(100, Math.round(percent * 100) / 100);
+}
+
 export function round(num: number): number {
   const text = String(num);
   if (!text.includes("e")) {

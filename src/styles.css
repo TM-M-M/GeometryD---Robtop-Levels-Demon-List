@@ -70,6 +70,7 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-top-rank: var(--top-rank);
   --color-subtle: var(--subtle);
   --color-success: var(--success);
   --color-danger: var(--danger);
@@ -115,6 +116,8 @@
   --sidebar-border: oklch(0.929 0.013 255.508);
   --sidebar-ring: oklch(0.704 0.04 256.788);
   /* Demon list palette carried over from the original site */
+  /* Names of the top 3 levels: bright yellow on dark, a readable gold on white */
+  --top-rank: oklch(0.6 0.14 85);
   --subtle: oklch(0.738 0 0);
   --success: oklch(0.6746 0.193 148.44);
   --danger: oklch(0.5482 0.225 29.23);
@@ -129,6 +132,7 @@
 
 .dark {
   color-scheme: dark;
+  --top-rank: oklch(0.91 0.19 100);
   --background: oklch(0.2249 0.0078 297.21);
   --foreground: oklch(1 0 0);
   --card: oklch(0.208 0.042 265.755);
@@ -522,6 +526,27 @@
   .page-list .list .level.active button {
     background-color: var(--primary);
     color: var(--primary-foreground);
+  }
+  .page-list .list .level-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .page-list .list tr.top .rank p,
+  .page-list .list tr.top .level button,
+  .page-list .list tr.top .level button:hover,
+  .page-list .list tr.top .level.active button {
+    color: var(--top-rank);
+  }
+  .page-list .list tr.top .type-label-lg {
+    font-weight: 700;
+  }
+  .page-list .list .difficulty-face {
+    height: 2.25rem;
+    width: auto;
+    flex-shrink: 0;
+    filter: drop-shadow(1px 0 0 oklch(1 0 0)) drop-shadow(-1px 0 0 oklch(1 0 0))
+      drop-shadow(0 1px 0 oklch(1 0 0)) drop-shadow(0 -1px 0 oklch(1 0 0));
   }
   .page-list .level-container .level {
     display: flex;

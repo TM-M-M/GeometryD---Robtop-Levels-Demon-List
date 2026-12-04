@@ -13,8 +13,13 @@ import userLockDark from "@/assets/icons/user-lock-dark.svg";
 import userLock from "@/assets/icons/user-lock.svg";
 import userShieldDark from "@/assets/icons/user-shield-dark.svg";
 import userShield from "@/assets/icons/user-shield.svg";
+import demonEasy from "@/assets/difficulties/demon-easy.png.asset.json";
+import demonExtreme from "@/assets/difficulties/demon-extreme.png.asset.json";
+import demonHard from "@/assets/difficulties/demon-hard.png.asset.json";
+import demonInsane from "@/assets/difficulties/demon-insane.png.asset.json";
+import demonMedium from "@/assets/difficulties/demon-medium.png.asset.json";
 import { ThemedIcon } from "@/components/themed-icon";
-import { getEditors, getList, type Level } from "@/lib/content";
+import { getEditors, getList, type Difficulty, type Level } from "@/lib/content";
 import { score } from "@/lib/score";
 import { embed } from "@/lib/video";
 
@@ -45,6 +50,17 @@ const roleIcons: Record<string, { light: string; dark: string }> = {
   dev: { light: code, dark: codeDark },
   trial: { light: userLock, dark: userLockDark },
 };
+
+const difficultyFaces: Record<Difficulty, { src: string; label: string }> = {
+  easy: { src: demonEasy.url, label: "Easy Demon" },
+  medium: { src: demonMedium.url, label: "Medium Demon" },
+  hard: { src: demonHard.url, label: "Hard Demon" },
+  insane: { src: demonInsane.url, label: "Insane Demon" },
+  extreme: { src: demonExtreme.url, label: "Extreme Demon" },
+};
+
+/** How many levels from the top get the highlighted name and difficulty face. */
+const TOP_COUNT = 3;
 
 const requirements = [
   "Achieved the record without using hacks (however, FPS bypass is allowed, up to 360fps)",
@@ -117,22 +133,37 @@ function ListPage() {
       <div className="list-container">
         <table className="list">
           <tbody>
-            {list.map((entry, i) => (
-              <tr key={entry.level?.path ?? entry.error}>
-                <td className="rank">
-                  <p className="type-label-lg">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</p>
-                </td>
-                <td
-                  className={`level${selected === i ? " active" : ""}${entry.level ? "" : " error"}`}
-                >
-                  <button type="button" onClick={() => setSelected(i)}>
-                    <span className="type-label-lg">
-                      {entry.level?.name ?? `Error (${entry.error}.json)`}
-                    </span>
-                  </button>
-                </td>
-              </tr>
-            ))}
+            {list.map((entry, i) => {
+              const isTop = i < TOP_COUNT;
+              const face =
+                isTop && entry.level?.difficulty ? difficultyFaces[entry.level.difficulty] : null;
+              return (
+                <tr key={entry.level?.path ?? entry.error} className={isTop ? "top" : undefined}>
+                  <td className="rank">
+                    <p className="type-label-lg">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</p>
+                  </td>
+                  <td
+                    className={`level${selected === i ? " active" : ""}${entry.level ? "" : " error"}`}
+                  >
+                    <div className="level-row">
+                      <button type="button" onClick={() => setSelected(i)}>
+                        <span className="type-label-lg">
+                          {entry.level?.name ?? `Error (${entry.error}.json)`}
+                        </span>
+                      </button>
+                      {face ? (
+                        <img
+                          className="difficulty-face"
+                          src={face.src}
+                          alt={face.label}
+                          title={face.label}
+                        />
+                      ) : null}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
@@ -181,12 +212,19 @@ function ListPage() {
                       <p>{record.percent}%</p>
                     </td>
                     <td className="user">
-                      <a href={record.link} target="_blank" rel="noreferrer" className="type-label-lg">
+                      <a
+                        href={record.link}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="type-label-lg"
+                      >
                         {record.user}
                       </a>
                     </td>
                     <td className="mobile">
-                      {record.mobile ? <ThemedIcon light={phone} dark={phoneDark} alt="Mobile" /> : null}
+                      {record.mobile ? (
+                        <ThemedIcon light={phone} dark={phoneDark} alt="Mobile" />
+                      ) : null}
                     </td>
                     <td className="hz">
                       <p>{record.hz}Hz</p>
@@ -227,7 +265,9 @@ function ListPage() {
               const icon = roleIcons[editor.role];
               return (
                 <li key={`${editor.role}-${editor.name}`}>
-                  {icon ? <ThemedIcon light={icon.light} dark={icon.dark} alt={editor.role} /> : null}
+                  {icon ? (
+                    <ThemedIcon light={icon.light} dark={icon.dark} alt={editor.role} />
+                  ) : null}
                   {editor.link ? (
                     <a
                       className="type-label-lg link"

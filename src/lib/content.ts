@@ -1,7 +1,7 @@
 import editorsJson from "@/data/_editors.json";
 import listOrder from "@/data/_list.json";
 
-import { round, score } from "./score";
+import { round, score, skillPoints } from "./score";
 
 // Level data lives in src/data: _list.json sets the order, one JSON file per level.
 
@@ -13,9 +13,14 @@ export type LevelRecord = {
   mobile?: boolean;
 };
 
+export const DIFFICULTIES = ["easy", "medium", "hard", "insane", "extreme"] as const;
+export type Difficulty = (typeof DIFFICULTIES)[number];
+
 export type Level = {
   id: number;
   name: string;
+  /** Demon difficulty; its face is shown beside the level while it is in the top 3. */
+  difficulty?: Difficulty;
   author: string;
   creators: string[];
   verifier: string;
@@ -31,7 +36,8 @@ export type ListEntry = { level: Level; error: null } | { level: null; error: st
 
 export type Editor = { role: string; name: string; link?: string };
 
-type RawLevel = Omit<Level, "path" | "percentToQualify" | "password"> & {
+type RawLevel = Omit<Level, "path" | "percentToQualify" | "password" | "difficulty"> & {
+  difficulty?: string;
   percentToQualify: number | string;
   password?: string;
 };
@@ -47,9 +53,12 @@ function loadList(): ListEntry[] {
     if (!raw || !Array.isArray(raw.records)) {
       return { level: null, error: path };
     }
+    const { difficulty: rawDifficulty, ...rest } = raw;
+    const difficulty = DIFFICULTIES.find((d) => d === rawDifficulty?.toLowerCase());
     return {
       level: {
-        ...raw,
+        ...rest,
+        ...(difficulty ? { difficulty } : {}),
         path,
         percentToQualify: Number(raw.percentToQualify),
         password: raw.password ?? "",
@@ -76,12 +85,14 @@ export type ProgressScore = CompletionScore & { percent: number };
 export type LeaderboardEntry = {
   user: string;
   total: number;
+  /** Percentage, capped at 100. Counts verified and completed levels, not partial progress. */
+  skillPoints: number;
   verified: CompletionScore[];
   completed: CompletionScore[];
   progressed: ProgressScore[];
 };
 
-type Scores = Omit<LeaderboardEntry, "user" | "total">;
+type Scores = Omit<LeaderboardEntry, "user" | "total" | "skillPoints">;
 
 export function buildLeaderboard(entries: ListEntry[]): {
   leaderboard: LeaderboardEntry[];
@@ -143,7 +154,8 @@ export function buildLeaderboard(entries: ListEntry[]): {
       (sum, item) => sum + item.score,
       0,
     );
-    return { user, total: round(total), ...scores };
+    const completions = [...scores.verified, ...scores.completed].map((item) => item.score);
+    return { user, total: round(total), skillPoints: skillPoints(completions), ...scores };
   });
 
   return { leaderboard: leaderboard.sort((a, b) => b.total - a.total), errors };

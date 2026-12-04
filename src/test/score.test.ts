@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildLeaderboard, type ListEntry } from "@/lib/content";
-import { score } from "@/lib/score";
+import { score, skillPoints } from "@/lib/score";
 
 describe("score", () => {
   it("awards 200 points for completing the #1 level", () => {
@@ -25,6 +25,18 @@ describe("score", () => {
 
   it("awards nothing past rank 150", () => {
     expect(score(151, 100, 50)).toBe(0);
+  });
+});
+
+describe("skill points", () => {
+  it("gives each completion its points when completed divided by 75, as a percentage", () => {
+    expect(skillPoints([200])).toBe(2.67);
+    expect(skillPoints([200, 175.003])).toBe(5);
+    expect(skillPoints([])).toBe(0);
+  });
+
+  it("never goes over 100%", () => {
+    expect(skillPoints(Array.from({ length: 40 }, () => 200))).toBe(100);
   });
 });
 
@@ -59,5 +71,7 @@ describe("leaderboard", () => {
       ["Alice", 202.614],
       ["bob", 200],
     ]);
+    // Alice verified the level (a completion); her 50% progress adds no skill points.
+    expect(leaderboard.map((e) => e.skillPoints)).toEqual([2.67, 2.67]);
   });
 });

@@ -100,6 +100,7 @@ function LeaderboardPage() {
                 #{selected + 1} {entry.user}
               </h1>
               <h3>{entry.total}</h3>
+              <h3 className="skill-points">Skill Points: {entry.skillPoints.toFixed(2)}%</h3>
               {entry.verified.length > 0 ? <h2>Verified ({entry.verified.length})</h2> : null}
               <ScoreTable scores={entry.verified} format={format} />
               {entry.completed.length > 0 ? <h2>Completed ({entry.completed.length})</h2> : null}
