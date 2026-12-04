@@ -125,6 +125,10 @@
   --banner-rank: oklch(0.86 0.1 310);
   /* Primary as readable text on panels */
   --primary-text: oklch(0.5453 0.2155 309.97);
+  /* Special level tags: Award Winning, Featured, Top Level */
+  --tag-award: oklch(0.58 0.14 85);
+  --tag-featured: oklch(0.58 0.14 230);
+  --tag-top: oklch(0.55 0.21 25);
   --hot: oklch(0.62 0.17 50);
   --subtle: oklch(0.738 0 0);
   --success: oklch(0.6746 0.193 148.44);
@@ -139,6 +143,9 @@
   color-scheme: dark;
   --primary-text: oklch(0.76 0.15 310);
   --hot: oklch(0.78 0.15 60);
+  --tag-award: oklch(0.88 0.17 95);
+  --tag-featured: oklch(0.82 0.13 220);
+  --tag-top: oklch(0.74 0.18 25);
   --top-rank: oklch(0.91 0.19 100);
   --background: oklch(0.2249 0.0078 297.21);
   --foreground: oklch(1 0 0);
@@ -628,6 +635,43 @@
     width: 100%;
     border-radius: 0.75rem;
     aspect-ratio: 16/9;
+  }
+  .page-list .level-container .level .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .page-list .level-container .level .tag {
+    --tag-color: var(--foreground);
+    padding: 0.35rem 0.85rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    color: var(--tag-color);
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition:
+      transform 150ms ease,
+      border-color 150ms ease;
+  }
+  .page-list .level-container .level .tag:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+  }
+  .page-list .level-container .level .tag--award {
+    --tag-color: var(--tag-award);
+  }
+  .page-list .level-container .level .tag--featured {
+    --tag-color: var(--tag-featured);
+  }
+  .page-list .level-container .level .tag--top {
+    --tag-color: var(--tag-top);
+  }
+  .page-list .level-container .level .tag:not(.tag--plain) {
+    font-weight: 700;
+    background-color: color-mix(in oklab, var(--tag-color) 14%, transparent);
+    border-color: color-mix(in oklab, var(--tag-color) 55%, transparent);
   }
   .page-list .level-container .level .stats {
     display: grid;

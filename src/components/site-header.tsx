@@ -26,7 +26,7 @@ export function SiteHeader() {
     <header className="dl-header">
       <div className="logo">
         <h2>RLDL</h2>
-        <p>v1.0.0</p>
+        <p>v2.0.0 beta</p>
       </div>
       <nav className="nav">
         {tabs.map((tab) => (

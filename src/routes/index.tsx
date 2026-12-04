@@ -188,9 +188,13 @@ function ListPage() {
   const needle = query.trim().toLowerCase();
   const visible = list
     .map((entry, i) => ({ entry, i }))
-    .filter(({ entry }) =>
-      (entry.level ? entry.level.name : entry.error).toLowerCase().includes(needle),
-    );
+    .filter(({ entry }) => {
+      if (!entry.level) return entry.error.toLowerCase().includes(needle);
+      return (
+        entry.level.name.toLowerCase().includes(needle) ||
+        (entry.level.tags ?? []).some((tag) => tag.name.toLowerCase().includes(needle))
+      );
+    });
 
   const level = list[shown]?.level ?? null;
   const rank = shown + 1;
@@ -208,7 +212,7 @@ function ListPage() {
               type="search"
               value={query}
               onChange={(event) => onSearch(event.currentTarget.value)}
-              placeholder="Search levels..."
+              placeholder="Search levels or tags..."
               aria-label="Search levels"
             />
             <span className="pick-count">{visible.length}</span>
@@ -290,6 +294,22 @@ function ListPage() {
               src={embed(level.verification)}
               allowFullScreen
             />
+            {level.tags && level.tags.length > 0 ? (
+              <ul className="tags" aria-label="Tags">
+                {level.tags.map((tag) => (
+                  <li key={tag.name}>
+                    <button
+                      type="button"
+                      className={`tag tag--${tag.kind}`}
+                      title={`Show every level tagged ${tag.name}`}
+                      onClick={() => onSearch(tag.name)}
+                    >
+                      {tag.name}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             <ul className="stats">
               <li>
                 <div className="type-title-sm">Points when completed</div>

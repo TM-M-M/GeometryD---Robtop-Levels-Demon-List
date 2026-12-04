@@ -29,11 +29,64 @@ export const DIFFICULTIES = [
 ] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
+// Tags a level file's "tags" line can list, separated by commas (upper or lower case).
+// The three special ones get their own color on the level's page.
+export const SPECIAL_TAGS = { "Award Winning": "award", Featured: "featured", "Top Level": "top" } as const;
+export const TAGS = [
+  "Fast Paced",
+  "Slow Paced",
+  "High CPS",
+  "Low CPS",
+  "Memory",
+  "Shorter",
+  "Short",
+  "Medium Length",
+  "Long",
+  "XL+",
+  "Good Gameplay",
+  "Bad Gameplay",
+  "Hard to Sightread",
+  "Easy to Sightread",
+  "Confusing",
+  "Awkward Gameplay",
+  "Easy Level",
+  "Flash Warning",
+  "Low Quality",
+  "High Quality",
+  "Award Winning",
+  "Featured",
+  "Top Level",
+] as const;
+
+export type LevelTag = { name: string; kind: "plain" | "award" | "featured" | "top" };
+
+// Other spellings that mean a tag from the list above.
+const TAG_ALIASES: Record<string, string> = { "akward gameplay": "Awkward Gameplay" };
+
+/** Reads a "tags" line such as "High CPS, XL+, Featured". A tag not on the list is kept as written. */
+export function parseTags(raw: string | string[] | undefined): LevelTag[] {
+  const parts = (Array.isArray(raw) ? raw : [raw ?? ""])
+    .flatMap((part) => String(part).split(","))
+    .map((part) => part.trim().replace(/\s+/g, " "))
+    .filter(Boolean);
+  const tags: LevelTag[] = [];
+  parts.forEach((part) => {
+    const lower = part.toLowerCase();
+    const name = TAG_ALIASES[lower] ?? TAGS.find((tag) => tag.toLowerCase() === lower) ?? part;
+    if (tags.some((tag) => tag.name.toLowerCase() === name.toLowerCase())) return;
+    const special = Object.entries(SPECIAL_TAGS).find(([tag]) => tag === name);
+    tags.push({ name, kind: special ? special[1] : "plain" });
+  });
+  return tags;
+}
+
 export type Level = {
   id: number;
   name: string;
   /** Its face is shown beside the level name. */
   difficulty?: Difficulty;
+  /** Shown as chips on the level's page, and searchable on the list. */
+  tags?: LevelTag[];
   author: string;
   creators: string[];
   verifier: string;
@@ -49,8 +102,12 @@ export type ListEntry = { level: Level; error: null } | { level: null; error: st
 
 export type Editor = { role: string; name: string; link?: string };
 
-type RawLevel = Omit<Level, "path" | "percentToQualify" | "password" | "difficulty"> & {
+type RawLevel = Omit<
+  Level,
+  "path" | "percentToQualify" | "password" | "difficulty" | "tags"
+> & {
   difficulty?: string;
+  tags?: string | string[];
   percentToQualify: number | string;
   password?: string;
 };
@@ -66,13 +123,14 @@ function loadList(): ListEntry[] {
     if (!raw || !Array.isArray(raw.records)) {
       return { level: null, error: path };
     }
-    const { difficulty: rawDifficulty, ...rest } = raw;
+    const { difficulty: rawDifficulty, tags: rawTags, ...rest } = raw;
     const wanted = rawDifficulty?.trim().toLowerCase();
     const difficulty = DIFFICULTIES.find((d) => d.toLowerCase() === wanted);
     return {
       level: {
         ...rest,
         ...(difficulty ? { difficulty } : {}),
+        tags: parseTags(rawTags),
         path,
         percentToQualify: Number(raw.percentToQualify),
         password: raw.password ?? "",

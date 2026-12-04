@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildLeaderboard, type ListEntry } from "@/lib/content";
+import { buildLeaderboard, parseTags, type ListEntry } from "@/lib/content";
 import { averageSkill, creatorPoints, score, skillPoints } from "@/lib/score";
 
 describe("score", () => {
@@ -104,5 +104,30 @@ describe("leaderboard", () => {
       ["Dee", 2.5],
     ]);
     expect(averages).toEqual({ Top: 2.67 });
+  });
+});
+
+describe("level tags", () => {
+  it("reads a comma-separated tags line, whatever the upper or lower case", () => {
+    expect(parseTags("High Cps, XL+, fast paced").map((tag) => tag.name)).toEqual([
+      "High CPS",
+      "XL+",
+      "Fast Paced",
+    ]);
+  });
+
+  it("gives Award Winning, Featured and Top Level their own color", () => {
+    expect(parseTags("Award Winning, Featured, Top Level, Memory").map((tag) => tag.kind)).toEqual([
+      "award",
+      "featured",
+      "top",
+      "plain",
+    ]);
+  });
+
+  it("has no tags for an empty line and lists a repeated tag once", () => {
+    expect(parseTags("")).toEqual([]);
+    expect(parseTags(undefined)).toEqual([]);
+    expect(parseTags("Memory, memory")).toHaveLength(1);
   });
 });
