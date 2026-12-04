@@ -9,18 +9,18 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as IndexRouteImport } from './routes/index'
 import { Route as LeaderboardRouteImport } from './routes/leaderboard'
+import { Route as ListRouteImport } from './routes/list'
 import { Route as RouletteRouteImport } from './routes/roulette'
 
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LeaderboardRoute = LeaderboardRouteImport.update({
   id: '/leaderboard',
   path: '/leaderboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ListRoute = ListRouteImport.update({
+  id: '/list',
+  path: '/list',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RouletteRoute = RouletteRouteImport.update({
@@ -30,49 +30,49 @@ const RouletteRoute = RouletteRouteImport.update({
 } as any)
 
 export interface FileRoutesByFullPath {
-  '/': typeof IndexRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/list': typeof ListRoute
   '/roulette': typeof RouletteRoute
 }
 export interface FileRoutesByTo {
-  '/': typeof IndexRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/list': typeof ListRoute
   '/roulette': typeof RouletteRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/': typeof IndexRoute
   '/leaderboard': typeof LeaderboardRoute
+  '/list': typeof ListRoute
   '/roulette': typeof RouletteRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/leaderboard' | '/roulette'
+  fullPaths: '/leaderboard' | '/list' | '/roulette'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/leaderboard' | '/roulette'
-  id: '__root__' | '/' | '/leaderboard' | '/roulette'
+  to: '/leaderboard' | '/list' | '/roulette'
+  id: '__root__' | '/leaderboard' | '/list' | '/roulette'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  IndexRoute: typeof IndexRoute
   LeaderboardRoute: typeof LeaderboardRoute
+  ListRoute: typeof ListRoute
   RouletteRoute: typeof RouletteRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/leaderboard': {
       id: '/leaderboard'
       path: '/leaderboard'
       fullPath: '/leaderboard'
       preLoaderRoute: typeof LeaderboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/list': {
+      id: '/list'
+      path: '/list'
+      fullPath: '/list'
+      preLoaderRoute: typeof ListRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roulette': {
@@ -86,8 +86,8 @@ declare module '@tanstack/react-router' {
 }
 
 const rootRouteChildren: RootRouteChildren = {
-  IndexRoute: IndexRoute,
   LeaderboardRoute: LeaderboardRoute,
+  ListRoute: ListRoute,
   RouletteRoute: RouletteRoute,
 }
 export const routeTree = rootRouteImport

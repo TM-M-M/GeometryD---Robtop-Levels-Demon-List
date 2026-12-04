@@ -11,6 +11,11 @@ export function getThumbnailFromId(id: string): string {
   return `https://img.youtube.com/vi/${id}/mqdefault.jpg`;
 }
 
+/** The full-size thumbnail; YouTube answers with a tiny placeholder when a video has none. */
+export function getLargeThumbnailFromId(id: string): string {
+  return `https://img.youtube.com/vi/${id}/maxresdefault.jpg`;
+}
+
 // https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
 export function shuffle<T>(array: T[]): T[] {
   let currentIndex = array.length;

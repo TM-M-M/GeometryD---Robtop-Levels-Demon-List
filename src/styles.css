@@ -547,7 +547,7 @@
   .page-list .meta-container {
     padding-right: 2rem;
   }
-  .page-list .difficulty-face {
+  .dl-page .difficulty-face {
     height: 1.75rem;
     width: auto;
     flex-shrink: 0;
@@ -636,17 +636,20 @@
     border-radius: 0.75rem;
     aspect-ratio: 16/9;
   }
-  .page-list .level-container .level .tags {
+  .dl-page .tags {
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
   }
-  .page-list .level-container .level .tag {
+  .dl-page .tag {
     --tag-color: var(--foreground);
     padding: 0.35rem 0.85rem;
     border-radius: 999px;
     font-size: 0.875rem;
     line-height: 1.25rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
     color: var(--tag-color);
     background-color: var(--accent);
     border: 1px solid var(--border);
@@ -655,20 +658,20 @@
       transform 150ms ease,
       border-color 150ms ease;
   }
-  .page-list .level-container .level .tag:hover {
+  .dl-page .tag:hover {
     transform: translateY(-1px);
     border-color: var(--primary);
   }
-  .page-list .level-container .level .tag--award {
+  .dl-page .tag--award {
     --tag-color: var(--tag-award);
   }
-  .page-list .level-container .level .tag--featured {
+  .dl-page .tag--featured {
     --tag-color: var(--tag-featured);
   }
-  .page-list .level-container .level .tag--top {
+  .dl-page .tag--top {
     --tag-color: var(--tag-top);
   }
-  .page-list .level-container .level .tag:not(.tag--plain) {
+  .dl-page .tag:not(.tag--plain) {
     font-weight: 700;
     background-color: color-mix(in oklab, var(--tag-color) 14%, transparent);
     border-color: color-mix(in oklab, var(--tag-color) 55%, transparent);

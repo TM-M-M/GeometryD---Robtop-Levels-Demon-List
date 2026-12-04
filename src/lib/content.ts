@@ -80,6 +80,16 @@ export function parseTags(raw: string | string[] | undefined): LevelTag[] {
   return tags;
 }
 
+/** How a plain number on a level file's "enjoyment" line is shown: 8 becomes 8/10. */
+export const ENJOYMENT_SCALE = 10;
+
+/** Reads an "enjoyment" line. Empty means not rated yet; text such as "8.5/10" is kept as written. */
+export function parseEnjoyment(raw: string | number | undefined): string | undefined {
+  const text = String(raw ?? "").trim();
+  if (!text) return undefined;
+  return /^\d+(\.\d+)?$/.test(text) ? `${text}/${ENJOYMENT_SCALE}` : text;
+}
+
 export type Level = {
   id: number;
   name: string;
@@ -87,6 +97,8 @@ export type Level = {
   difficulty?: Difficulty;
   /** Shown as chips on the level's page, and searchable on the list. */
   tags?: LevelTag[];
+  /** Enjoyment rating as shown; missing while the level is unrated. */
+  enjoyment?: string;
   author: string;
   creators: string[];
   verifier: string;
@@ -104,8 +116,9 @@ export type Editor = { role: string; name: string; link?: string };
 
 type RawLevel = Omit<
   Level,
-  "path" | "percentToQualify" | "password" | "difficulty" | "tags"
+  "path" | "percentToQualify" | "password" | "difficulty" | "tags" | "enjoyment"
 > & {
+  enjoyment?: string | number;
   difficulty?: string;
   tags?: string | string[];
   percentToQualify: number | string;
@@ -123,7 +136,8 @@ function loadList(): ListEntry[] {
     if (!raw || !Array.isArray(raw.records)) {
       return { level: null, error: path };
     }
-    const { difficulty: rawDifficulty, tags: rawTags, ...rest } = raw;
+    const { difficulty: rawDifficulty, tags: rawTags, enjoyment: rawEnjoyment, ...rest } = raw;
+    const enjoyment = parseEnjoyment(rawEnjoyment);
     const wanted = rawDifficulty?.trim().toLowerCase();
     const difficulty = DIFFICULTIES.find((d) => d.toLowerCase() === wanted);
     return {
@@ -131,6 +145,7 @@ function loadList(): ListEntry[] {
         ...rest,
         ...(difficulty ? { difficulty } : {}),
         tags: parseTags(rawTags),
+        ...(enjoyment ? { enjoyment } : {}),
         path,
         percentToQualify: Number(raw.percentToQualify),
         password: raw.password ?? "",
@@ -145,6 +160,39 @@ const list = loadList();
 
 export function getList(): ListEntry[] {
   return list;
+}
+
+/** True when every wanted tag is on the level (upper or lower case). */
+export function levelHasTags(level: Level, wanted: string[]): boolean {
+  const names = (level.tags ?? []).map((tag) => tag.name.toLowerCase());
+  return wanted.every((tag) => names.includes(tag.toLowerCase()));
+}
+
+/** Every tag that can be picked as a filter: the known ones, then any others typed into a level file. */
+export function getAllTags(entries: ListEntry[] = list): LevelTag[] {
+  const used = entries.flatMap((entry) => entry.level?.tags ?? []).map((tag) => tag.name);
+  return parseTags([...TAGS, ...used]);
+}
+
+export type RankedLevel = { level: Level; rank: number };
+export type Run = RankedLevel & { record: LevelRecord };
+
+/** Levels shown on the home page: any level tagged Featured, Award Winning or Top Level. */
+export function getFeaturedLevels(entries: ListEntry[] = list): RankedLevel[] {
+  return entries.flatMap((entry, i) =>
+    entry.level && (entry.level.tags ?? []).some((tag) => tag.kind !== "plain")
+      ? [{ level: entry.level, rank: i + 1 }]
+      : [],
+  );
+}
+
+/** Every submitted record, hardest level first. */
+export function getRuns(entries: ListEntry[] = list): Run[] {
+  return entries.flatMap((entry, i) =>
+    entry.level
+      ? entry.level.records.map((record) => ({ level: entry.level, rank: i + 1, record }))
+      : [],
+  );
 }
 
 export function getEditors(): Editor[] {
@@ -184,7 +232,7 @@ function entryFor<T>(map: Map<string, T>, name: string, create: () => T): { key:
 }
 
 /** The people credited for building a level: its creators line, or the author when that is empty. */
-function creatorNames(level: Level): string[] {
+export function creatorNames(level: Level): string[] {
   const names = (level.creators.length > 0 ? level.creators : [level.author])
     .flatMap((name) => name.split(","))
     .map((name) => name.trim())
