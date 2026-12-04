@@ -1,0 +1,17 @@
+[
+  {"capability": "code", "source": "Static Vue 3 + vue-router site loaded from CDN (index.html, js/, css/)", "outcome": "migrate: rebuilt as React pages on TanStack Start", "status": "verified", "next_action": "none"},
+  {"capability": "routes", "source": "Hash routes #/ , #/leaderboard , #/roulette", "outcome": "migrate: real pages /, /leaderboard, /roulette; old #/ links forward to the new pages", "status": "verified", "next_action": "none"},
+  {"capability": "schema", "source": "none: no database, ORM or schema in the archive", "outcome": "not applicable", "status": "verified", "next_action": "none"},
+  {"capability": "records", "source": "data/_list.json, data/_editors.json and 25 level JSON files bundled in the archive", "outcome": "migrate: copied unchanged to src/data and bundled with the app", "status": "verified", "next_action": "none"},
+  {"capability": "auth identities", "source": "none: no sign-in in the source", "outcome": "not applicable", "status": "verified", "next_action": "none"},
+  {"capability": "authorization", "source": "none", "outcome": "not applicable", "status": "verified", "next_action": "none"},
+  {"capability": "uploaded file bytes", "source": "none: only bundled SVG icons and list_icon.png", "outcome": "migrate: icons to src/assets/icons, list_icon.png to public/favicon.png", "status": "verified", "next_action": "none"},
+  {"capability": "external providers", "source": "YouTube embeds and thumbnails, Discord invite link, Google Forms record submission link", "outcome": "preserve: same URLs", "status": "verified", "next_action": "none"},
+  {"capability": "browser storage", "source": "localStorage keys 'dark' and 'roulette'; roulette import/export as JSON file", "outcome": "preserve: same keys and file format", "status": "verified", "next_action": "none"},
+  {"capability": "scoring", "source": "js/score.js and leaderboard aggregation in js/content.js", "outcome": "migrate: ported unchanged, covered by a test", "status": "verified", "next_action": "none"},
+  {"capability": "public endpoints, callbacks, webhooks", "source": "none", "outcome": "not applicable", "status": "verified", "next_action": "none"},
+  {"capability": "schedules", "source": ".github/workflows/merge.yml merges main into production every 3 hours (GitHub Pages deploy branch)", "outcome": "replaced: publishing in Lovable takes the place of the deploy branch; workflow not carried over", "status": "accepted", "next_action": "user publishes from Lovable when ready"},
+  {"capability": "secrets", "source": "none: no environment variables or keys", "outcome": "not applicable", "status": "verified", "next_action": "none"},
+  {"capability": "cutover", "source": "Hosted from GitHub Pages", "outcome": "pending user: publish in Lovable and point visitors or a domain at it", "status": "pending", "next_action": "user publishes"},
+  {"capability": "verification", "source": "-", "outcome": "build, score test, browser check of all three pages", "status": "verified", "next_action": "none"}
+]

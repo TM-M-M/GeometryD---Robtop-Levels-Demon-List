@@ -1,23 +1,255 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { useState } from "react";
+
+import codeDark from "@/assets/icons/code-dark.svg";
+import code from "@/assets/icons/code.svg";
+import crownDark from "@/assets/icons/crown-dark.svg";
+import crown from "@/assets/icons/crown.svg";
+import phoneDark from "@/assets/icons/phone-landscape-dark.svg";
+import phone from "@/assets/icons/phone-landscape.svg";
+import userGearDark from "@/assets/icons/user-gear-dark.svg";
+import userGear from "@/assets/icons/user-gear.svg";
+import userLockDark from "@/assets/icons/user-lock-dark.svg";
+import userLock from "@/assets/icons/user-lock.svg";
+import userShieldDark from "@/assets/icons/user-shield-dark.svg";
+import userShield from "@/assets/icons/user-shield.svg";
+import { ThemedIcon } from "@/components/themed-icon";
+import { getEditors, getList, type Level } from "@/lib/content";
+import { score } from "@/lib/score";
+import { embed } from "@/lib/video";
+
+const TITLE = "Robtop Levels Demon List";
+const DESCRIPTION =
+  "Ranked list of the hardest Robtop-style demon levels in Geometry Dash, with creators, verifiers, points and player records.";
 
 // The home route ships no og:image, so serve-time hosting can inject the
 // project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  head: () => ({
+    meta: [
+      { title: TITLE },
+      { name: "description", content: DESCRIPTION },
+      { property: "og:title", content: TITLE },
+      { property: "og:description", content: DESCRIPTION },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: ListPage,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+const roleIcons: Record<string, { light: string; dark: string }> = {
+  owner: { light: crown, dark: crownDark },
+  admin: { light: userGear, dark: userGearDark },
+  helper: { light: userShield, dark: userShieldDark },
+  dev: { light: code, dark: codeDark },
+  trial: { light: userLock, dark: userLockDark },
+};
+
+const requirements = [
+  "Achieved the record without using hacks (however, FPS bypass is allowed, up to 360fps)",
+  "Achieved the record on the level that is listed on the site - please check the level ID before you submit a record",
+  "Have either source audio or clicks/taps in the video. Edited audio only does not count",
+  "The recording must have a previous attempt and entire death animation shown before the completion, unless the completion is on the first attempt. Everyplay records are exempt from this",
+  "The recording must also show the player hit the endwall, or the completion will be invalidated.",
+  "Do not use secret routes or bug routes",
+  "Do not use easy modes, only a record of the unmodified level qualifies",
+  "Once a level falls onto the Legacy List, we accept records for it for 24 hours after it falls off, then afterwards we never accept records for said level",
+];
+
+function LevelAuthors({ level }: { level: Level }) {
+  const { author, creators, verifier } = level;
+  const selfVerified = author === verifier && creators.length === 0;
+
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="level-authors">
+      {selfVerified ? (
+        <>
+          <div className="type-title-sm">Creator &amp; Verifier</div>
+          <p className="type-body">
+            <span>{author}</span>
+          </p>
+        </>
+      ) : (
+        <>
+          {creators.length === 0 ? (
+            <>
+              <div className="type-title-sm">Creator</div>
+              <p className="type-body">
+                <span>{author}</span>
+              </p>
+            </>
+          ) : (
+            <>
+              <div className="type-title-sm">Creators</div>
+              <p className="type-body">
+                <span>{creators.join(", ")}</span>
+              </p>
+            </>
+          )}
+          <div className="type-title-sm">Verifier</div>
+          <p className="type-body">
+            <span>{verifier}</span>
+          </p>
+        </>
+      )}
+      <div className="type-title-sm">Publisher</div>
+      <p className="type-body">
+        <span>{author}</span>
+      </p>
     </div>
+  );
+}
+
+function ListPage() {
+  const list = getList();
+  const editors = getEditors();
+  const [selected, setSelected] = useState(0);
+
+  const level = list[selected]?.level ?? null;
+  const rank = selected + 1;
+  const errors = list.flatMap((entry) =>
+    entry.level ? [] : [`Failed to load level. (${entry.error}.json)`],
+  );
+
+  return (
+    <main className="dl-page page-list">
+      <div className="list-container">
+        <table className="list">
+          <tbody>
+            {list.map((entry, i) => (
+              <tr key={entry.level?.path ?? entry.error}>
+                <td className="rank">
+                  <p className="type-label-lg">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</p>
+                </td>
+                <td
+                  className={`level${selected === i ? " active" : ""}${entry.level ? "" : " error"}`}
+                >
+                  <button type="button" onClick={() => setSelected(i)}>
+                    <span className="type-label-lg">
+                      {entry.level?.name ?? `Error (${entry.error}.json)`}
+                    </span>
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="level-container">
+        {level ? (
+          <div className="level">
+            <h1>{level.name}</h1>
+            <LevelAuthors level={level} />
+            <iframe
+              className="video"
+              title={`${level.name} verification video`}
+              src={embed(level.verification)}
+              allowFullScreen
+            />
+            <ul className="stats">
+              <li>
+                <div className="type-title-sm">Points when completed</div>
+                <p>{score(rank, 100, level.percentToQualify)}</p>
+              </li>
+              <li>
+                <div className="type-title-sm">ID</div>
+                <p>{level.id}</p>
+              </li>
+              <li>
+                <div className="type-title-sm">Password</div>
+                <p>{level.password || "Free to Copy"}</p>
+              </li>
+            </ul>
+            <h2>Records</h2>
+            {rank <= 75 ? (
+              <p>
+                <strong>{level.percentToQualify}%</strong> or better to qualify
+              </p>
+            ) : rank <= 150 ? (
+              <p>
+                <strong>100%</strong> or better to qualify
+              </p>
+            ) : (
+              <p>This level does not accept new records.</p>
+            )}
+            <table className="records">
+              <tbody>
+                {level.records.map((record) => (
+                  <tr key={`${record.user}-${record.link}`} className="record">
+                    <td className="percent">
+                      <p>{record.percent}%</p>
+                    </td>
+                    <td className="user">
+                      <a href={record.link} target="_blank" rel="noreferrer" className="type-label-lg">
+                        {record.user}
+                      </a>
+                    </td>
+                    <td className="mobile">
+                      {record.mobile ? <ThemedIcon light={phone} dark={phoneDark} alt="Mobile" /> : null}
+                    </td>
+                    <td className="hz">
+                      <p>{record.hz}Hz</p>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="level level--empty">
+            <p>(ノಠ益ಠ)ノ彡┻━┻</p>
+          </div>
+        )}
+      </div>
+      <div className="meta-container">
+        <div className="meta">
+          {errors.length > 0 ? (
+            <div className="errors">
+              {errors.map((error) => (
+                <p key={error} className="error">
+                  {error}
+                </p>
+              ))}
+            </div>
+          ) : null}
+          <div className="og">
+            <p className="type-label-md">
+              Website layout made by{" "}
+              <a href="https://tsl.pages.dev/" target="_blank" rel="noreferrer">
+                TheShittyList
+              </a>
+            </p>
+          </div>
+          <h3>List Editors</h3>
+          <ol className="editors">
+            {editors.map((editor) => {
+              const icon = roleIcons[editor.role];
+              return (
+                <li key={`${editor.role}-${editor.name}`}>
+                  {icon ? <ThemedIcon light={icon.light} dark={icon.dark} alt={editor.role} /> : null}
+                  {editor.link ? (
+                    <a
+                      className="type-label-lg link"
+                      target="_blank"
+                      rel="noreferrer"
+                      href={editor.link}
+                    >
+                      {editor.name}
+                    </a>
+                  ) : (
+                    <p>{editor.name}</p>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+          <h3>Submission Requirements</h3>
+          {requirements.map((requirement) => (
+            <p key={requirement}>{requirement}</p>
+          ))}
+        </div>
+      </div>
+    </main>
   );
 }

@@ -1,0 +1,104 @@
+{
+    "id": 138131710,
+    "name": "Griefstep",
+    "author": "chonxamGD",
+    "creators": ["chonxamGD"],
+    "verifier": "nys",
+    "verification": "https://www.youtube.com/watch?v=ggpTAHcVrw4",
+    "percentToQualify": "76",
+    "password": "Free To Copy",
+    "records": [
+    {
+        "user": "5IQGD (Anonymous Donor)",
+        "link": "https://www.youtube.com/watch?v=dcEXE7DrSaM",
+        "percent": 100,
+        "hz": 240
+    },
+    {
+        "user": "ST3F",
+        "link": "https://www.youtube.com/watch?v=DE0yVOuCDp0",
+        "percent": 100,
+        "hz": 240
+     },
+     {
+        "user": "NotSpam",
+        "link": "https://www.youtube.com/watch?v=lLE8heT78gk",
+        "percent": 100,
+        "hz": 60
+      },
+      {
+        "user": "Wardy",
+        "link": "https://www.youtube.com/watch?v=7ZAvcLGe1JQ&t=11s",
+        "percent": 100,
+        "hz": 60
+        },
+        {
+        "user": "Fimin",
+        "link": "https://www.youtube.com/watch?v=0empOl977w8",
+        "percent": 100,
+        "hz": 360
+         },
+         {
+        "user": "uikMC",
+        "link": "https://www.youtube.com/watch?v=rAz6v0N9XKI",
+        "percent": 100,
+        "hz": 144
+        },
+         {
+        "user": "hokori-ほこり",
+        "link": "https://www.youtube.com/watch?v=wESttjQzKKE",
+        "percent": 100,
+        "hz": 360
+              },
+         {
+        "user": "Dorment",
+        "link": "https://www.youtube.com/watch?v=wmeFrhuGOkU",
+        "percent": 100,
+        "hz": 360
+              },
+         {
+        "user": "☆𝓢𝓴𝔂 ☆",
+        "link": "https://www.youtube.com/watch?v=Q7lkVJszokU",
+        "percent": 100,
+        "hz": 120
+               },
+         {
+        "user": "Maffffew",
+        "link": "https://www.youtube.com/watch?v=iHuVuV9LFW0",
+        "percent": 100,
+        "hz": 240
+                 },
+         {
+        "user": "Krahh",
+        "link": "https://www.youtube.com/watch?v=NMJiDyXhtT4",
+        "percent": 100,
+        "hz": 60
+                },
+       
+         {
+        "user": "YOANYTGD",
+        "link": "https://www.youtube.com/watch?v=Y-R2ezlu01M",
+        "percent": 100,
+        "hz": 60,
+        "mobile": true  
+                 },
+        {
+      "user": "N4ghtmare",
+      "link": "https://www.youtube.com/watch?v=TSHxvR6l82k",
+      "percent": 100,
+      "hz": 144
+            },
+        {
+      "user": "sgokazik",
+      "link": "https://youtu.be/_V4P53c46gA",
+      "percent": 100,
+      "hz": 300
+             },
+        {
+      "user": "SAMU",
+      "link": "https://youtu.be/_LLqEPclUfo?si=8Jme_kxmHTqcdvhX",
+      "percent": 100,
+      "hz": 240
+    }
+  ]
+}

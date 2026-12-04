@@ -1,0 +1,39 @@
+{
+    "id": 149136197,
+    "name": "Robciety",
+    "author": "chonxamGD",
+    "creators": ["chonxamGD"],
+    "verifier": "ItsAgelaaaa",
+    "verification": "https://www.youtube.com/watch?v=_gYjjGvof2U",
+    "percentToQualify": 50,
+    "password": "Free To Copy",
+    "records": [
+        {
+            "user": "NotSpam",
+            "link": "",
+            "percent": 100,
+            "hz": 60
+        },
+        {
+            "user": "Serenoa Wolffort",
+            "link": "https://www.youtube.com/watch?v=mlBsZQjAkh0",
+            "percent": 100,
+            "hz": 60
+           },
+        {
+            "user": "kl0191gd",
+            "link": "https://www.youtube.com/watch?v=TSrrJ3BhGb0",
+            "percent": 100,
+            "hz": 60,
+            "mobile": true
+              
+        },
+        {
+            "user": "sgokazik",
+            "link": "https://youtu.be/0wM0MiDnGvA?si=Teyecb4h3MOhmPgS",
+            "percent": 100,
+            "hz": 300
+        
+        }
+    ]
+}

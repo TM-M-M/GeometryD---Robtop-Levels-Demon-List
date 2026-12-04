@@ -1,0 +1,30 @@
+{
+  "id": 57436521,
+  "name": "Tidal Stereo",
+  "author": "chonxamGD",
+  "creators": ["chonxamGD"],
+  "verifier": "Chair 2.0",
+  "verification": "https://www.youtube.com/watch?v=ZYOzPEEKdd0",
+  "percentToQualify": 25,
+  "password": "Free To Copy",
+  "records": [
+        {
+            "user": "sgokazik",
+            "link": "https://youtu.be/V6e3FUXd7dg",
+            "percent": 100,
+            "hz": 300
+        },
+      {
+            "user": "NotSpam",
+            "link": "https://youtu.be/Ld9W00ugGIA",
+            "percent": 100,
+            "hz": 60
+        },
+       {
+            "user": "SAMU",
+            "link": "https://youtu.be/cSAjlawbB7Q?si=qoDOcMme3QZUkffU",
+            "percent": 100,
+            "hz": 240
+        }
+    ]
+}

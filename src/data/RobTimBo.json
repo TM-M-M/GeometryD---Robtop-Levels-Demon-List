@@ -1,0 +1,18 @@
+{
+  "id": 57436521,
+  "name": "RobTimBo",
+  "author": "BowlOfJelly",
+  "creators": ["BowlOfJelly"],
+  "verifier": "OfficiallyKyrios",
+  "verification": "https://www.youtube.com/watch?v=pqGIbrHojMg",
+  "percentToQualify": 70,
+  "password": "Free To Copy",
+  "records": [
+ {
+            "user": "SAMU",
+            "link": "https://youtu.be/huPAmMHy8b8?si=iG-4Dm19ZCHz2Eg2",
+            "percent": 100,
+            "hz": 240
+        }
+    ]
+}

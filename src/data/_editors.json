@@ -1,0 +1,27 @@
+[
+    {
+        "role": "owner",
+        "name": "List Owner",
+        "link": "https://www.youtube.com/@CYCPO_GAMER-fu8nj"
+    },
+    {
+        "role": "admin",
+        "name": "List Admin",
+        "link": "https://www.youtube.com/@CYCPO_GAMER-fu8nj"
+    },
+    {
+        "role": "helper",
+        "name": "List Helper",
+        "link": "https://www.youtube.com/channel/UCdF4ZZkhfhqEGdgKCrUpn9Q"
+    },
+    {
+        "role": "trial",
+        "name": "Trial List Helper",
+        "link": "https://www.youtube.com/@ahmetadamiste"
+    },
+    {
+        "role": "dev",
+        "name": "List Coder",
+        "link": "https://www.youtube.com/@Prometheus_Alt"
+    }
+]

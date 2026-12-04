@@ -28,3 +28,11 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Level content is file-based: `src/data/_list.json` sets the list order, `src/data/_editors.json` the staff, and each level is `src/data/<name>.json`; `src/lib/content.ts` is the only reader. Why: keeps the original "add a JSON file" workflow and needs no database.
+- Scoring lives only in `src/lib/score.ts` and is covered by `src/test/score.test.ts`; change both together. Why: list and leaderboard must agree on points.
+- Page styles are the original site's class names, defined in the `@layer components` block of `src/styles.css`, with colors as tokens in `:root`/`.dark`. Why: the look was migrated as-is; scope new element rules under `.dl-page` / `.dl-header` so shadcn components stay unaffected.
+- Dark mode is the `dark` class on `<html>`, saved under the `dark` browser-storage key and applied by an inline head script; icons swap with `dark:` utilities, not React state. Why: avoids a flash and hydration mismatches.
+- The roulette keeps its progress in browser storage under `roulette`, same shape as the original export file. Why: existing saves and exported files keep working.

@@ -1,0 +1,19 @@
+{
+  "id": 149751048,
+  "name": "RobKammer",
+  "author": "ElSebasGD45",
+  "creators": ["ElSebasGD45"],
+  "verifier": "sgokazik",
+  "verification": "https://youtu.be/5GEWBsDyr4M?si=m6rMZ5X3_6BUfH_n",
+  "percentToQualify": 72,
+  "password": "Free To Copy",
+  "records": [
+      {
+      "user": "arandomdude",
+      "link": "https://www.youtube.com/watch?v=RawbtghNKOY",
+      "percent": 100,
+      "hz": 300
+    }
+  ]
+}
+

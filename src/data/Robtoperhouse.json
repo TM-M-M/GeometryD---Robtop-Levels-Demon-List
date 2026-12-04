@@ -1,0 +1,36 @@
+{
+  "id": 146972780,
+  "name": "Robtoperhouse",
+  "author": "chonxamGD",
+  "creators": ["chonxamGD"],
+  "verifier": "fluffyknuckles",
+  "verification": "https://www.youtube.com/watch?v=sNg78YMYuv0",
+  "percentToQualify": 80,
+  "password": "Free To Copy",
+  "records": [
+      {
+      "user": "NotSpam",
+      "link": "https://www.youtube.com/watch?v=whRPmxRpEvk",
+      "percent": 100,
+      "hz": 60
+    },
+       {
+      "user": "sgokazik",
+      "link": "https://youtu.be/5SDEXH5m7uw",
+      "percent": 100,
+      "hz": 300
+         },
+       {
+      "user": "WhiteDiamond",
+      "link": "https://www.youtube.com/watch?v=ri9Ri1KCOO0",
+      "percent": 100,
+      "hz": 60
+       },
+      {
+      "user": "SAMU",
+      "link": "https://youtu.be/CGlupOH0NK4?si=x-6KYUeyafY28Yz6",
+      "percent": 100,
+      "hz": 240
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": 147658062,
+  "name": "Robtopen Hell",
+  "author": "Pitoresbaladis",
+  "creators": ["Pitoresbaladis"],
+  "verifier": "SAMU",
+  "verification": "https://youtu.be/hKKECQ6nRQw",
+  "percentToQualify": 60,
+  "password": "Free To Copy",
+  "records": [
+      {
+      "user": "NotSpam",
+      "link": "https://www.youtube.com/watch?v=UI-Ttbg5TDE",
+      "percent": 100,
+      "hz": 60
+    }
+  ]
+}
+
