@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Search } from "lucide-react";
-import { useState } from "react";
+import { Search, X } from "lucide-react";
+import { useEffect, useState } from "react";
 
 import codeDark from "@/assets/icons/code-dark.svg";
 import code from "@/assets/icons/code.svg";
@@ -26,7 +26,7 @@ import demonHard from "@/assets/difficulties/demon-hard.png.asset.json";
 import demonInsane from "@/assets/difficulties/demon-insane.png.asset.json";
 import demonMedium from "@/assets/difficulties/demon-medium.png.asset.json";
 import { ThemedIcon } from "@/components/themed-icon";
-import { getEditors, getList, type Difficulty, type Level } from "@/lib/content";
+import { getEditors, getLeaderboard, getList, type Difficulty, type Level } from "@/lib/content";
 import { score } from "@/lib/score";
 import { embed, getThumbnailFromId, getYoutubeIdFromUrl } from "@/lib/video";
 
@@ -88,7 +88,10 @@ function DifficultyFace({ difficulty }: { difficulty: Difficulty }) {
   );
 }
 
-/** How many levels from the top get the highlighted name and video banner. */
+/** Matches the closing transition of the level panel in src/styles.css. */
+const CLOSE_MS = 400;
+
+/** How many levels from the top get the highlighted name and the large video banner. */
 const TOP_COUNT = 3;
 
 const requirements = [
@@ -149,7 +152,12 @@ function LevelAuthors({ level }: { level: Level }) {
 function ListPage() {
   const list = getList();
   const editors = getEditors();
-  const [selected, setSelected] = useState(0);
+  const { averageSkill } = getLeaderboard();
+  // `selected` is the highlighted row (none while browsing just the list);
+  // `shown` is the level in the detail panel, kept while it slides away.
+  const [selected, setSelected] = useState<number | null>(0);
+  const [shown, setShown] = useState(0);
+  const [detailMounted, setDetailMounted] = useState(true);
   const { q = "" } = Route.useSearch();
   const navigate = Route.useNavigate();
   const [query, setQuery] = useState(q);
@@ -159,6 +167,23 @@ function ListPage() {
     void navigate({ to: ".", search: value.trim() ? { q: value } : {}, replace: true });
   };
 
+  const toggle = (i: number) => {
+    if (selected === i) {
+      setSelected(null);
+      return;
+    }
+    setSelected(i);
+    setShown(i);
+    setDetailMounted(true);
+  };
+
+  // Once the panel has slid away, drop it so a playing video stops.
+  useEffect(() => {
+    if (selected !== null) return;
+    const timer = window.setTimeout(() => setDetailMounted(false), CLOSE_MS);
+    return () => window.clearTimeout(timer);
+  }, [selected]);
+
   // Matches keep their place on the list, so results always read hardest to easiest.
   const needle = query.trim().toLowerCase();
   const visible = list
@@ -167,15 +192,15 @@ function ListPage() {
       (entry.level ? entry.level.name : entry.error).toLowerCase().includes(needle),
     );
 
-  const level = list[selected]?.level ?? null;
-  const rank = selected + 1;
+  const level = list[shown]?.level ?? null;
+  const rank = shown + 1;
   const errors = list.flatMap((entry) =>
     entry.level ? [] : [`Failed to load level. (${entry.error}.json)`],
   );
 
   return (
-    <main className="dl-page page-list">
-      <div className="list-container">
+    <main className={`dl-page page-list${selected === null ? " is-browsing" : ""}`}>
+      <div className="list-container pick-panel">
         <div className="pick-search">
           <label>
             <Search aria-hidden="true" />
@@ -186,53 +211,77 @@ function ListPage() {
               placeholder="Search levels..."
               aria-label="Search levels"
             />
+            <span className="pick-count">{visible.length}</span>
           </label>
         </div>
-        {visible.length > 0 ? (
-          <ol className="pick-list">
-            {visible.map(({ entry, i }) => {
-              const isTop = i < TOP_COUNT;
-              const banner =
-                isTop && entry.level
-                  ? getThumbnailFromId(getYoutubeIdFromUrl(entry.level.verification))
-                  : null;
-              const classes = [
-                "pick-item",
-                selected === i ? "is-active" : "",
-                isTop ? "is-top" : "",
-                banner ? "has-banner" : "",
-                entry.level ? "" : "is-error",
-              ]
-                .filter(Boolean)
-                .join(" ");
-              return (
-                <li key={entry.level?.path ?? entry.error}>
-                  <button type="button" className={classes} onClick={() => setSelected(i)}>
-                    {banner ? (
-                      <img className="pick-banner" src={banner} alt="" width={320} height={180} />
-                    ) : null}
-                    <span className="pick-rank">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</span>
-                    <span className="pick-name">
-                      {entry.level?.name ?? `Error (${entry.error}.json)`}
-                    </span>
-                    {entry.level?.difficulty ? (
-                      <DifficultyFace difficulty={entry.level.difficulty} />
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
-        ) : (
-          <p className="pick-empty">No levels match “{query.trim()}”.</p>
-        )}
+        <div className="pick-scroll">
+          {visible.length > 0 ? (
+            <ol className="pick-list">
+              {visible.map(({ entry, i }) => {
+                const isTop = i < TOP_COUNT;
+                // Every banner comes straight from the level's verification video.
+                const videoId = entry.level ? getYoutubeIdFromUrl(entry.level.verification) : "";
+                const banner = videoId ? getThumbnailFromId(videoId) : null;
+                const classes = [
+                  "pick-item",
+                  selected === i ? "is-active" : "",
+                  isTop ? "is-top" : "",
+                  banner ? "has-banner" : "",
+                  entry.level ? "" : "is-error",
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+                return (
+                  <li key={entry.level?.path ?? entry.error}>
+                    <button
+                      type="button"
+                      className={classes}
+                      aria-pressed={selected === i}
+                      onClick={() => toggle(i)}
+                    >
+                      {banner ? (
+                        <img
+                          className="pick-banner"
+                          src={banner}
+                          alt=""
+                          width={320}
+                          height={180}
+                          loading={isTop ? "eager" : "lazy"}
+                        />
+                      ) : null}
+                      <span className="pick-rank">{i + 1 <= 150 ? `#${i + 1}` : "Legacy"}</span>
+                      <span className="pick-name">
+                        {entry.level?.name ?? `Error (${entry.error}.json)`}
+                      </span>
+                      {entry.level?.difficulty ? (
+                        <DifficultyFace difficulty={entry.level.difficulty} />
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          ) : (
+            <p className="pick-empty">No levels match “{query.trim()}”.</p>
+          )}
+        </div>
       </div>
-      <div className="level-container">
-        {level ? (
-          <div className="level">
+      <div className="level-container" aria-hidden={selected === null}>
+        {!detailMounted ? null : level ? (
+          <div className="level" key={level.path}>
             <div className="level-title">
+              <span className="level-rank">{rank <= 150 ? `#${rank}` : "Legacy"}</span>
               {level.difficulty ? <DifficultyFace difficulty={level.difficulty} /> : null}
               <h1>{level.name}</h1>
+              <button
+                type="button"
+                className="level-close"
+                aria-label="Close level"
+                title="Close level"
+                onClick={() => setSelected(null)}
+              >
+                <X aria-hidden="true" />
+              </button>
             </div>
             <LevelAuthors level={level} />
             <iframe
@@ -245,6 +294,10 @@ function ListPage() {
               <li>
                 <div className="type-title-sm">Points when completed</div>
                 <p>{score(rank, 100, level.percentToQualify)}</p>
+              </li>
+              <li>
+                <div className="type-title-sm">Average Skill Level</div>
+                <p>{(averageSkill[level.path] ?? 0).toFixed(2)}%</p>
               </li>
               <li>
                 <div className="type-title-sm">ID</div>
@@ -267,6 +320,7 @@ function ListPage() {
             ) : (
               <p>This level does not accept new records.</p>
             )}
+            {level.records.length === 0 ? <p className="no-records">No records yet.</p> : null}
             <table className="records">
               <tbody>
                 {level.records.map((record) => (

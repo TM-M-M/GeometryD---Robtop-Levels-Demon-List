@@ -37,6 +37,27 @@ export function skillPoints(completionScores: number[]): number {
   return Math.min(100, Math.round(percent * 100) / 100);
 }
 
+/**
+ * Creator points for one level: its "points when completed" divided by 40 and
+ * multiplied by 0.5, counted once for every player who verified or completed it,
+ * then split evenly between the level's creators.
+ */
+export function creatorPoints(completionScore: number, victors: number, creators = 1): number {
+  return round(((completionScore / 40) * 0.5 * victors) / Math.max(1, creators));
+}
+
+/**
+ * Average Skill Level of a level: the mean Skill Points of the players who
+ * verified or completed it, as a percentage.
+ */
+export function averageSkill(playerSkillPoints: number[]): number {
+  if (playerSkillPoints.length === 0) {
+    return 0;
+  }
+  const mean = playerSkillPoints.reduce((sum, value) => sum + value, 0) / playerSkillPoints.length;
+  return Math.round(mean * 100) / 100;
+}
+
 export function round(num: number): number {
   const text = String(num);
   if (!text.includes("e")) {

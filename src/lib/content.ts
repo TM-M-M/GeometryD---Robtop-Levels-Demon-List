@@ -1,7 +1,7 @@
 import editorsJson from "@/data/_editors.json";
 import listOrder from "@/data/_list.json";
 
-import { round, score, skillPoints } from "./score";
+import { averageSkill, creatorPoints, round, score, skillPoints } from "./score";
 
 // Level data lives in src/data: _list.json sets the order, one JSON file per level.
 
@@ -108,24 +108,49 @@ export type LeaderboardEntry = {
 
 type Scores = Omit<LeaderboardEntry, "user" | "total" | "skillPoints">;
 
+/** A level on a creator's page; `score` is the creator points it earned them. */
+export type CreatedLevel = CompletionScore & { victors: number };
+
+export type CreatorEntry = { user: string; total: number; levels: CreatedLevel[] };
+
+/** Finds a name in a map ignoring case; the first spelling seen is the one kept. */
+function entryFor<T>(map: Map<string, T>, name: string, create: () => T): { key: string; value: T } {
+  const lower = name.toLowerCase();
+  const key = [...map.keys()].find((u) => u.toLowerCase() === lower) ?? name;
+  let value = map.get(key);
+  if (!value) {
+    value = create();
+    map.set(key, value);
+  }
+  return { key, value };
+}
+
+/** The people credited for building a level: its creators line, or the author when that is empty. */
+function creatorNames(level: Level): string[] {
+  const names = (level.creators.length > 0 ? level.creators : [level.author])
+    .flatMap((name) => name.split(","))
+    .map((name) => name.trim())
+    .filter((name) => name && name.toLowerCase() !== "unknown");
+  return names.filter(
+    (name, i) => names.findIndex((other) => other.toLowerCase() === name.toLowerCase()) === i,
+  );
+}
+
 export function buildLeaderboard(entries: ListEntry[]): {
   leaderboard: LeaderboardEntry[];
+  creators: CreatorEntry[];
+  /** Average Skill Level per level, keyed by the level's file name. */
+  averageSkill: Record<string, number>;
   errors: string[];
 } {
   const scoreMap = new Map<string, Scores>();
+  const creatorMap = new Map<string, CreatedLevel[]>();
+  // Players who verified or completed each level, by file name.
+  const victorsByLevel = new Map<string, Set<string>>();
   const errors: string[] = [];
 
-  // Names are matched case-insensitively; the first spelling seen is the one shown.
-  const scoresFor = (name: string): Scores => {
-    const lower = name.toLowerCase();
-    const key = [...scoreMap.keys()].find((u) => u.toLowerCase() === lower) ?? name;
-    let scores = scoreMap.get(key);
-    if (!scores) {
-      scores = { verified: [], completed: [], progressed: [] };
-      scoreMap.set(key, scores);
-    }
-    return scores;
-  };
+  const playerFor = (name: string) =>
+    entryFor(scoreMap, name, (): Scores => ({ verified: [], completed: [], progressed: [] }));
 
   entries.forEach((entry, index) => {
     if (!entry.level) {
@@ -134,31 +159,48 @@ export function buildLeaderboard(entries: ListEntry[]): {
     }
     const { level } = entry;
     const rank = index + 1;
+    const completionScore = score(rank, 100, level.percentToQualify);
+    const victors = new Set<string>();
+    victorsByLevel.set(level.path, victors);
 
-    scoresFor(level.verifier).verified.push({
+    const verifier = playerFor(level.verifier);
+    victors.add(verifier.key);
+    verifier.value.verified.push({
       rank,
       level: level.name,
-      score: score(rank, 100, level.percentToQualify),
+      score: completionScore,
       link: level.verification,
     });
 
     level.records.forEach((record) => {
-      const scores = scoresFor(record.user);
+      const player = playerFor(record.user);
       if (record.percent === 100) {
-        scores.completed.push({
+        victors.add(player.key);
+        player.value.completed.push({
           rank,
           level: level.name,
-          score: score(rank, 100, level.percentToQualify),
+          score: completionScore,
           link: record.link,
         });
         return;
       }
-      scores.progressed.push({
+      player.value.progressed.push({
         rank,
         level: level.name,
         percent: record.percent,
         score: score(rank, record.percent, level.percentToQualify),
         link: record.link,
+      });
+    });
+
+    const names = creatorNames(level);
+    names.forEach((name) => {
+      entryFor(creatorMap, name, (): CreatedLevel[] => []).value.push({
+        rank,
+        level: level.name,
+        score: creatorPoints(completionScore, victors.size, names.length),
+        link: level.verification,
+        victors: victors.size,
       });
     });
   });
@@ -172,7 +214,26 @@ export function buildLeaderboard(entries: ListEntry[]): {
     return { user, total: round(total), skillPoints: skillPoints(completions), ...scores };
   });
 
-  return { leaderboard: leaderboard.sort((a, b) => b.total - a.total), errors };
+  const creators = [...creatorMap.entries()].map(
+    ([user, levels]): CreatorEntry => ({
+      user,
+      total: round(levels.reduce((sum, item) => sum + item.score, 0)),
+      levels,
+    }),
+  );
+
+  const skillByPlayer = new Map(leaderboard.map((row) => [row.user, row.skillPoints]));
+  const averages: Record<string, number> = {};
+  victorsByLevel.forEach((victors, path) => {
+    averages[path] = averageSkill([...victors].map((user) => skillByPlayer.get(user) ?? 0));
+  });
+
+  return {
+    leaderboard: leaderboard.sort((a, b) => b.total - a.total),
+    creators: creators.sort((a, b) => b.total - a.total),
+    averageSkill: averages,
+    errors,
+  };
 }
 
 const board = buildLeaderboard(list);

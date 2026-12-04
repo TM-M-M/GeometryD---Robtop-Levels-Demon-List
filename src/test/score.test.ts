@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { buildLeaderboard, type ListEntry } from "@/lib/content";
-import { score, skillPoints } from "@/lib/score";
+import { averageSkill, creatorPoints, score, skillPoints } from "@/lib/score";
 
 describe("score", () => {
   it("awards 200 points for completing the #1 level", () => {
@@ -40,6 +40,26 @@ describe("skill points", () => {
   });
 });
 
+describe("creator points", () => {
+  it("gives points when completed divided by 40, times 0.5, for each verifier or victor", () => {
+    expect(creatorPoints(200, 1)).toBe(2.5);
+    expect(creatorPoints(200, 3)).toBe(7.5);
+    expect(creatorPoints(175.003, 2)).toBe(4.375);
+  });
+
+  it("splits a level's points evenly between its creators", () => {
+    expect(creatorPoints(200, 3, 2)).toBe(3.75);
+    expect(creatorPoints(200, 1, 4)).toBe(0.625);
+  });
+});
+
+describe("average skill level", () => {
+  it("averages the skill points of the players who beat the level", () => {
+    expect(averageSkill([2, 5, 8.5])).toBe(5.17);
+    expect(averageSkill([])).toBe(0);
+  });
+});
+
 describe("leaderboard", () => {
   it("adds verifications, completions and progress per player, ignoring name case", () => {
     const entries: ListEntry[] = [
@@ -64,7 +84,7 @@ describe("leaderboard", () => {
       { level: null, error: "Broken" },
     ];
 
-    const { leaderboard, errors } = buildLeaderboard(entries);
+    const { leaderboard, creators, averageSkill: averages, errors } = buildLeaderboard(entries);
 
     expect(errors).toEqual(["Broken"]);
     expect(leaderboard.map((e) => [e.user, e.total])).toEqual([
@@ -73,5 +93,16 @@ describe("leaderboard", () => {
     ]);
     // Alice verified the level (a completion); her 50% progress adds no skill points.
     expect(leaderboard.map((e) => e.skillPoints)).toEqual([2.67, 2.67]);
+    // Two players beat the level (Alice verified, bob completed): 200 / 40 * 0.5 * 2.
+    expect(creators.map((e) => [e.user, e.total])).toEqual([["A", 5]]);
+
+    const shared = entries.map((entry) =>
+      entry.level ? { ...entry, level: { ...entry.level, creators: ["Cy, Dee"] } } : entry,
+    );
+    expect(buildLeaderboard(shared).creators.map((e) => [e.user, e.total])).toEqual([
+      ["Cy", 2.5],
+      ["Dee", 2.5],
+    ]);
+    expect(averages).toEqual({ Top: 2.67 });
   });
 });
