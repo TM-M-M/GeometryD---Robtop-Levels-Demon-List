@@ -13,13 +13,26 @@ export type LevelRecord = {
   mobile?: boolean;
 };
 
-export const DIFFICULTIES = ["easy", "medium", "hard", "insane", "extreme"] as const;
+// Accepted values for a level file's "difficulty" line (upper or lower case).
+export const DIFFICULTIES = [
+  "Auto",
+  "Easy",
+  "Normal",
+  "Hard",
+  "Harder",
+  "Insane",
+  "Easy Demon",
+  "Medium Demon",
+  "Hard Demon",
+  "Insane Demon",
+  "Extreme Demon",
+] as const;
 export type Difficulty = (typeof DIFFICULTIES)[number];
 
 export type Level = {
   id: number;
   name: string;
-  /** Demon difficulty; its face is shown beside the level while it is in the top 3. */
+  /** Its face is shown beside the level name. */
   difficulty?: Difficulty;
   author: string;
   creators: string[];
@@ -54,7 +67,8 @@ function loadList(): ListEntry[] {
       return { level: null, error: path };
     }
     const { difficulty: rawDifficulty, ...rest } = raw;
-    const difficulty = DIFFICULTIES.find((d) => d === rawDifficulty?.toLowerCase());
+    const wanted = rawDifficulty?.trim().toLowerCase();
+    const difficulty = DIFFICULTIES.find((d) => d.toLowerCase() === wanted);
     return {
       level: {
         ...rest,

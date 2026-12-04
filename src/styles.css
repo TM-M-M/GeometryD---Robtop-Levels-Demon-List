@@ -75,9 +75,6 @@
   --color-success: var(--success);
   --color-danger: var(--danger);
   --color-give-up: var(--give-up);
-  --color-roulette-panel: var(--roulette-panel);
-  --color-roulette-field: var(--roulette-field);
-  --color-roulette-field-placeholder: var(--roulette-field-placeholder);
 }
 
 
@@ -122,9 +119,6 @@
   --success: oklch(0.6746 0.193 148.44);
   --danger: oklch(0.5482 0.225 29.23);
   --give-up: oklch(0.6062 0.2298 9.63);
-  --roulette-panel: oklch(0.3109 0.0612 256.53);
-  --roulette-field: oklch(0.4659 0.0589 261.2);
-  --roulette-field-placeholder: oklch(0.6214 0.0576 262.5);
   --elevation: 0 1px 0.5rem 0 oklch(0.2307 0.1598 264.05 / 50%);
   --font-display: "Lexend Deca", sans-serif;
 }
@@ -541,8 +535,8 @@
   .page-list .list tr.top .type-label-lg {
     font-weight: 700;
   }
-  .page-list .list .difficulty-face {
-    height: 2.25rem;
+  .page-list .difficulty-face {
+    height: 1.75rem;
     width: auto;
     flex-shrink: 0;
     filter: drop-shadow(1px 0 0 oklch(1 0 0)) drop-shadow(-1px 0 0 oklch(1 0 0))
@@ -560,6 +554,14 @@
     justify-content: center;
     align-items: center;
   }
+  .page-list .level-container .level .level-title {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .page-list .level-container .level .level-title .difficulty-face {
+    height: 3rem;
+  }
   .page-list .level-container .level .level-authors {
     display: grid;
     grid-template-columns: max-content 1fr;
@@ -576,13 +578,30 @@
     gap: 2rem;
   }
   .page-list .level-container .level .stats li {
+    flex: 1;
+    padding: 1.25rem 1rem;
+    border-radius: 0.5rem;
+    background-color: var(--accent);
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 1rem;
   }
   .page-list .level-container .level .records {
-    table-layout: fixed;
+    table-layout: auto;
+    width: 100%;
+  }
+  .page-list .level-container .level .records tr {
+    border-bottom: 1px solid var(--border);
+  }
+  .page-list .level-container .level .records tr:hover {
+    background-color: var(--accent);
+  }
+  .page-list .level-container .level .records td:first-child {
+    padding-left: 0.75rem;
+  }
+  .page-list .level-container .level .records td:last-child {
+    padding-right: 0.75rem;
   }
   .page-list .level-container .level .records tr td:not(:last-child) {
     padding-right: 1rem;
@@ -597,6 +616,7 @@
   }
   .page-list .level-container .level .records .percent,
   .page-list .level-container .level .records .hz {
+    white-space: nowrap;
     text-align: end;
   }
   .page-list .meta-container .og a:hover,
@@ -711,7 +731,11 @@
     padding-right: 2rem;
   }
   .page-leaderboard .player .table {
-    table-layout: fixed;
+    table-layout: auto;
+    width: 100%;
+  }
+  .page-leaderboard .player .table tr {
+    border-bottom: 1px solid var(--border);
   }
   .page-leaderboard .player .table tr td:not(:last-child) {
     padding-right: 2rem;
@@ -719,6 +743,10 @@
   .page-leaderboard .player .table p,
   .page-leaderboard .player .table a {
     padding-block: 1rem;
+  }
+  .page-leaderboard .player .table .rank,
+  .page-leaderboard .player .table .score {
+    white-space: nowrap;
   }
   .page-leaderboard .player .table .rank p,
   .page-leaderboard .player .table .score p {
@@ -775,13 +803,59 @@
     padding-block: 2rem;
     gap: 2rem;
   }
+  .page-roulette .sidebar form {
+    width: 100%;
+    padding: 1.25rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .page-roulette .levels .progress {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .page-roulette .levels .progress-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .page-roulette .levels .progress-track {
+    height: 0.5rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    overflow: hidden;
+  }
+  .page-roulette .levels .progress-fill {
+    height: 100%;
+    border-radius: inherit;
+    background-color: var(--primary);
+    transition: width 200ms ease;
+  }
   .page-roulette .levels .level {
     display: grid;
-    grid-template-columns: 12rem 1fr;
+    grid-template-columns: 14rem 1fr;
     grid-auto-rows: max-content;
-    border-radius: 0.5rem;
+    border-radius: 0.75rem;
     overflow: hidden;
     background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .page-roulette .levels .level--current {
+    border-color: var(--primary);
+    box-shadow: var(--elevation);
+  }
+  .page-roulette .levels .level--done {
+    border-left: 4px solid var(--success);
+  }
+  .page-roulette .levels .level--missed {
+    border-left: 4px solid var(--danger);
+    opacity: 0.8;
+  }
+  .page-roulette .levels .level .video {
+    display: block;
+    aspect-ratio: 16/9;
+    background-color: var(--background);
   }
   .page-roulette .levels .level .video img {
     width: 100%;
@@ -789,49 +863,105 @@
     object-fit: cover;
   }
   .page-roulette .levels .level .meta {
-    flex: 1;
-    padding: 1rem;
+    padding: 1rem 1.25rem;
     display: flex;
     flex-direction: column;
-    gap: 1rem;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 0.75rem;
   }
-  .page-roulette .levels .level .meta .done {
+  .page-roulette .levels .level .rank-chip {
+    font-family: var(--font-display);
+    font-size: 14px;
+    line-height: 1;
+    font-weight: 700;
+    padding: 0.35rem 0.75rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+  }
+  .page-roulette .levels .level .status {
+    font-family: var(--font-display);
+    font-size: 17px;
+    line-height: 1;
+    font-weight: 700;
+  }
+  .page-roulette .levels .level .status.done {
     color: var(--success);
-    font-weight: 700;
   }
-  .page-roulette .levels .level .meta .missed {
+  .page-roulette .levels .level .status.missed {
     color: var(--danger);
-    font-weight: 700;
+  }
+  .page-roulette .levels .level .status.level-id {
+    font-weight: 500;
+    color: var(--subtle);
   }
   .page-roulette .levels .level .actions {
     grid-column: 1 / span 2;
-    background-color: var(--roulette-panel);
     margin: 0;
     padding: 1rem;
     display: flex;
     gap: 1rem;
+    border-top: 1px solid var(--border);
+    background-color: color-mix(in oklab, var(--foreground) 5%, var(--accent));
   }
   .page-roulette .levels .level .actions input[type="number"] {
-    border: none;
-    border-radius: 0.5rem;
-    padding: 0.7rem;
-    background-color: var(--roulette-field);
     flex: 1;
-    color: oklch(1 0 0);
+    min-width: 0;
+    border: 1px solid var(--border);
+    border-radius: 0.5rem;
+    padding: 0.7rem 1rem;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
+  .page-roulette .levels .level .actions input[type="number"]:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 1px;
   }
   .page-roulette .levels .level .actions input[type="number"]::placeholder {
-    color: var(--roulette-field-placeholder);
+    color: var(--subtle);
   }
   .page-roulette .levels .results {
     display: flex;
     flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .page-roulette .levels .result-tiles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 1rem;
   }
-  .page-roulette .levels .results h1 {
-    margin-bottom: 0.5rem;
+  .page-roulette .levels .result-tiles .tile {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+    background-color: var(--background);
   }
-  .page-roulette .levels .results .btn {
-    margin-top: 1rem;
+  .page-roulette .levels .result-tiles .tile strong {
+    font-family: var(--font-display);
+    font-size: 34px;
+    line-height: 1;
+    font-weight: 700;
+  }
+  .page-roulette .levels .empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 4rem 2rem;
+    text-align: center;
+    border: 2px dashed var(--border);
+    border-radius: 0.75rem;
+  }
+  .page-roulette .levels .empty p {
+    max-width: 28rem;
+    color: var(--subtle);
   }
   .page-roulette .toasts-container {
     overflow-y: auto;

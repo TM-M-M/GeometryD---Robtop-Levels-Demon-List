@@ -13,6 +13,12 @@ import userLockDark from "@/assets/icons/user-lock-dark.svg";
 import userLock from "@/assets/icons/user-lock.svg";
 import userShieldDark from "@/assets/icons/user-shield-dark.svg";
 import userShield from "@/assets/icons/user-shield.svg";
+import auto from "@/assets/difficulties/auto.png.asset.json";
+import easy from "@/assets/difficulties/easy.png.asset.json";
+import hard from "@/assets/difficulties/hard.png.asset.json";
+import harder from "@/assets/difficulties/harder.png.asset.json";
+import insane from "@/assets/difficulties/insane.png.asset.json";
+import normal from "@/assets/difficulties/normal.png.asset.json";
 import demonEasy from "@/assets/difficulties/demon-easy.png.asset.json";
 import demonExtreme from "@/assets/difficulties/demon-extreme.png.asset.json";
 import demonHard from "@/assets/difficulties/demon-hard.png.asset.json";
@@ -51,15 +57,32 @@ const roleIcons: Record<string, { light: string; dark: string }> = {
   trial: { light: userLock, dark: userLockDark },
 };
 
-const difficultyFaces: Record<Difficulty, { src: string; label: string }> = {
-  easy: { src: demonEasy.url, label: "Easy Demon" },
-  medium: { src: demonMedium.url, label: "Medium Demon" },
-  hard: { src: demonHard.url, label: "Hard Demon" },
-  insane: { src: demonInsane.url, label: "Insane Demon" },
-  extreme: { src: demonExtreme.url, label: "Extreme Demon" },
+const difficultyFaces: Record<Difficulty, string> = {
+  Auto: auto.url,
+  Easy: easy.url,
+  Normal: normal.url,
+  Hard: hard.url,
+  Harder: harder.url,
+  Insane: insane.url,
+  "Easy Demon": demonEasy.url,
+  "Medium Demon": demonMedium.url,
+  "Hard Demon": demonHard.url,
+  "Insane Demon": demonInsane.url,
+  "Extreme Demon": demonExtreme.url,
 };
 
-/** How many levels from the top get the highlighted name and difficulty face. */
+function DifficultyFace({ difficulty }: { difficulty: Difficulty }) {
+  return (
+    <img
+      className="difficulty-face"
+      src={difficultyFaces[difficulty]}
+      alt={difficulty}
+      title={difficulty}
+    />
+  );
+}
+
+/** How many levels from the top get the highlighted name. */
 const TOP_COUNT = 3;
 
 const requirements = [
@@ -135,8 +158,7 @@ function ListPage() {
           <tbody>
             {list.map((entry, i) => {
               const isTop = i < TOP_COUNT;
-              const face =
-                isTop && entry.level?.difficulty ? difficultyFaces[entry.level.difficulty] : null;
+              const difficulty = entry.level?.difficulty;
               return (
                 <tr key={entry.level?.path ?? entry.error} className={isTop ? "top" : undefined}>
                   <td className="rank">
@@ -151,14 +173,7 @@ function ListPage() {
                           {entry.level?.name ?? `Error (${entry.error}.json)`}
                         </span>
                       </button>
-                      {face ? (
-                        <img
-                          className="difficulty-face"
-                          src={face.src}
-                          alt={face.label}
-                          title={face.label}
-                        />
-                      ) : null}
+                      {difficulty ? <DifficultyFace difficulty={difficulty} /> : null}
                     </div>
                   </td>
                 </tr>
@@ -170,7 +185,10 @@ function ListPage() {
       <div className="level-container">
         {level ? (
           <div className="level">
-            <h1>{level.name}</h1>
+            <div className="level-title">
+              {level.difficulty ? <DifficultyFace difficulty={level.difficulty} /> : null}
+              <h1>{level.name}</h1>
+            </div>
             <LevelAuthors level={level} />
             <iframe
               className="video"

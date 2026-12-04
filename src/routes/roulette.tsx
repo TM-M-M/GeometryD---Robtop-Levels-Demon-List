@@ -57,26 +57,26 @@ function Btn({
 
 function LevelCard({
   level,
-  newTab,
+  state,
   children,
   footer,
 }: {
   level: RouletteLevel;
-  newTab: boolean;
+  state: "done" | "current" | "missed";
   children: ReactNode;
   footer?: ReactNode;
 }) {
   return (
-    <div className="level">
+    <div className={`level level--${state}`}>
       <a
         href={level.video}
         className="video"
-        {...(newTab ? { target: "_blank", rel: "noreferrer" } : {})}
+        {...(state === "done" ? {} : { target: "_blank", rel: "noreferrer" })}
       >
         <img src={getThumbnailFromId(getYoutubeIdFromUrl(level.video))} alt="" loading="lazy" />
       </a>
       <div className="meta">
-        <p>#{level.rank}</p>
+        <span className="rank-chip">#{level.rank}</span>
         <h2>{level.name}</h2>
         {children}
       </div>
@@ -246,7 +246,11 @@ function RoulettePage() {
       <div className="sidebar">
         <p className="type-label-md note">
           Shameless copy of the Extreme Demon Roulette by{" "}
-          <a href="https://matcool.github.io/extreme-demon-roulette/" target="_blank" rel="noreferrer">
+          <a
+            href="https://matcool.github.io/extreme-demon-roulette/"
+            target="_blank"
+            rel="noreferrer"
+          >
             matcool
           </a>
           .
@@ -295,15 +299,36 @@ function RoulettePage() {
         <div className="levels">
           {levels.length > 0 ? (
             <>
+              <div className="progress">
+                <div className="progress-head">
+                  <span className="type-title-sm">
+                    Level {Math.min(progression.length + 1, levels.length)} of {levels.length}
+                  </span>
+                  <span className="type-title-sm">{currentPercentage}%</span>
+                </div>
+                <div
+                  className="progress-track"
+                  role="progressbar"
+                  aria-label="Roulette progress"
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.min(currentPercentage, 100)}
+                >
+                  <div
+                    className="progress-fill"
+                    style={{ width: `${Math.min(currentPercentage, 100)}%` }}
+                  />
+                </div>
+              </div>
               {levels.slice(0, progression.length).map((level, i) => (
-                <LevelCard key={`${level.rank}-${level.id}`} level={level} newTab={false}>
-                  <p className="done">{progression[i]}%</p>
+                <LevelCard key={`${level.rank}-${level.id}`} level={level} state="done">
+                  <span className="status done">{progression[i]}%</span>
                 </LevelCard>
               ))}
               {!hasCompleted && currentLevel ? (
                 <LevelCard
                   level={currentLevel}
-                  newTab
+                  state="current"
                   footer={
                     givenUp ? null : (
                       <form className="actions" onSubmit={(event) => event.preventDefault()}>
@@ -324,28 +349,47 @@ function RoulettePage() {
                     )
                   }
                 >
-                  <p>{currentLevel.id}</p>
+                  <span className="status level-id">ID {currentLevel.id}</span>
                 </LevelCard>
               ) : null}
               {givenUp || hasCompleted ? (
                 <div className="results">
-                  <h1>Results</h1>
-                  <p>Number of levels: {progression.length}</p>
-                  <p>Highest percent: {currentPercentage}%</p>
-                  {currentPercentage < 99 && !hasCompleted ? (
+                  <h2>Results</h2>
+                  <div className="result-tiles">
+                    <div className="tile">
+                      <span className="type-title-sm">Number of levels</span>
+                      <strong>{progression.length}</strong>
+                    </div>
+                    <div className="tile">
+                      <span className="type-title-sm">Highest percent</span>
+                      <strong>{currentPercentage}%</strong>
+                    </div>
+                  </div>
+                  {currentPercentage < 99 &&
+                  !hasCompleted &&
+                  !showRemaining &&
+                  remaining.length > 0 ? (
                     <Btn onClick={() => setShowRemaining(true)}>Show remaining levels</Btn>
                   ) : null}
                 </div>
               ) : null}
               {givenUp && showRemaining
                 ? remaining.map((level, i) => (
-                    <LevelCard key={`${level.rank}-${level.id}`} level={level} newTab>
-                      <p className="missed">{currentPercentage + 2 + i}%</p>
+                    <LevelCard key={`${level.rank}-${level.id}`} level={level} state="missed">
+                      <span className="status missed">{currentPercentage + 2 + i}%</span>
                     </LevelCard>
                   ))
                 : null}
             </>
-          ) : null}
+          ) : (
+            <div className="empty">
+              <h2>Ready to spin?</h2>
+              <p>
+                Choose which lists to draw from and press Start. Each level asks for a higher
+                percentage than the one before.
+              </p>
+            </div>
+          )}
         </div>
       </section>
       <div className="toasts-container">
