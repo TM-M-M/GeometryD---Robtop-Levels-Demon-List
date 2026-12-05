@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { buildLeaderboard, parseTags, type ListEntry } from "@/lib/content";
+import {
+  buildLeaderboard,
+  getFeaturedLevels,
+  levelHasTags,
+  parseEnjoyment,
+  parseTags,
+  type LevelRecord,
+  type ListEntry,
+} from "@/lib/content";
 import { averageSkill, creatorPoints, score, skillPoints } from "@/lib/score";
 
 describe("score", () => {
@@ -129,5 +137,53 @@ describe("level tags", () => {
     expect(parseTags("")).toEqual([]);
     expect(parseTags(undefined)).toEqual([]);
     expect(parseTags("Memory, memory")).toHaveLength(1);
+  });
+});
+
+describe("home page and level info", () => {
+  const level = (name: string, tags: string, records: LevelRecord[] = []) =>
+    ({
+      level: {
+        id: 1,
+        name,
+        tags: parseTags(tags),
+        author: "A",
+        creators: ["A"],
+        verifier: "V",
+        verification: "",
+        percentToQualify: 50,
+        password: "",
+        path: name,
+        records,
+      },
+      error: null,
+    }) satisfies ListEntry;
+
+  it("features only levels tagged Featured, Award Winning or Top Level", () => {
+    const entries = [
+      level("Plain", "High CPS, Long"),
+      level("One", "featured"),
+      level("Two", "Memory, Award Winning"),
+      level("Three", "Top Level"),
+    ];
+    expect(getFeaturedLevels(entries).map((item) => `${item.rank} ${item.level.name}`)).toEqual([
+      "2 One",
+      "3 Two",
+      "4 Three",
+    ]);
+  });
+
+  it("shows a plain enjoyment number out of 10 and leaves an empty one unrecorded", () => {
+    expect(parseEnjoyment(8)).toBe("8/10");
+    expect(parseEnjoyment("7.5")).toBe("7.5/10");
+    expect(parseEnjoyment("")).toBeUndefined();
+    expect(parseEnjoyment(undefined)).toBeUndefined();
+  });
+
+  it("filters by tags only when a level has every picked tag", () => {
+    const entry = level("L", "High CPS, XL+, Featured");
+    expect(levelHasTags(entry.level, ["high cps", "Featured"])).toBe(true);
+    expect(levelHasTags(entry.level, ["High CPS", "Memory"])).toBe(false);
+    expect(levelHasTags(entry.level, [])).toBe(true);
   });
 });

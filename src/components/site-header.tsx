@@ -1,13 +1,13 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 
 import darkIcon from "@/assets/icons/dark.svg";
 import discordIcon from "@/assets/icons/discord.svg";
 import lightIcon from "@/assets/icons/light.svg";
 
+import { DISCORD_INVITE, SUBMISSION_FORM } from "@/lib/links";
+
 import { ThemedIcon } from "./themed-icon";
 
-const DISCORD_INVITE = "https://discord.gg/fwgBgHzDA7";
-const SUBMISSION_FORM = "https://forms.gle/tSTNLisFecY2rVTp8";
 
 function toggleDark() {
   const dark = !document.documentElement.classList.contains("dark");
@@ -16,12 +16,17 @@ function toggleDark() {
 }
 
 const tabs = [
-  { to: "/", label: "List" },
+  { to: "/", label: "Home" },
+  { to: "/list", label: "List" },
   { to: "/leaderboard", label: "Leaderboard" },
   { to: "/roulette", label: "Roulette" },
 ] as const;
 
 export function SiteHeader() {
+  // The home page has its own buttons instead of the top bar.
+  const onHome = useLocation({ select: (location) => location.pathname === "/" });
+  if (onHome) return null;
+
   return (
     <header className="dl-header">
       <div className="logo">

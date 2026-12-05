@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Search, X } from "lucide-react";
+import { Search, Tags, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import codeDark from "@/assets/icons/code-dark.svg";
@@ -14,28 +14,17 @@ import userLockDark from "@/assets/icons/user-lock-dark.svg";
 import userLock from "@/assets/icons/user-lock.svg";
 import userShieldDark from "@/assets/icons/user-shield-dark.svg";
 import userShield from "@/assets/icons/user-shield.svg";
-import auto from "@/assets/difficulties/auto.png.asset.json";
-import easy from "@/assets/difficulties/easy.png.asset.json";
-import hard from "@/assets/difficulties/hard.png.asset.json";
-import harder from "@/assets/difficulties/harder.png.asset.json";
-import insane from "@/assets/difficulties/insane.png.asset.json";
-import normal from "@/assets/difficulties/normal.png.asset.json";
-import demonEasy from "@/assets/difficulties/demon-easy.png.asset.json";
-import demonExtreme from "@/assets/difficulties/demon-extreme.png.asset.json";
-import demonHard from "@/assets/difficulties/demon-hard.png.asset.json";
-import demonInsane from "@/assets/difficulties/demon-insane.png.asset.json";
-import demonMedium from "@/assets/difficulties/demon-medium.png.asset.json";
+import { DifficultyFace } from "@/components/difficulty-face";
+import { TagIcon } from "@/components/tag-icon";
 import { ThemedIcon } from "@/components/themed-icon";
-import { getEditors, getLeaderboard, getList, type Difficulty, type Level } from "@/lib/content";
+import { getAllTags, getEditors, getLeaderboard, getList, levelHasTags, type Level } from "@/lib/content";
 import { score } from "@/lib/score";
 import { embed, getThumbnailFromId, getYoutubeIdFromUrl } from "@/lib/video";
 
-const TITLE = "Robtop Levels Demon List";
+const TITLE = "List — Robtop Levels Demon List";
 const DESCRIPTION =
   "Ranked list of the hardest Robtop-style demon levels in Geometry Dash, with creators, verifiers, points and player records.";
 
-// The home route ships no og:image, so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/list")({
   head: () => ({
     meta: [
@@ -47,10 +36,17 @@ export const Route = createFileRoute("/list")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  // ?q= keeps a level search in the address so it can be shared or reloaded.
-  validateSearch: (search: Record<string, unknown>): { q?: string } => {
-    const q = search["q"];
-    return typeof q === "string" && q ? { q } : {};
+  // ?q= and ?tags= keep a search in the address so it can be shared or reloaded;
+  // ?level= opens the list on that level (its file name).
+  validateSearch: (search: Record<string, unknown>): { q?: string; tags?: string; level?: string } => {
+    const text = (key: string) => {
+      const value = search[key];
+      return typeof value === "string" && value ? value : undefined;
+    };
+    const q = text("q");
+    const tags = text("tags");
+    const level = text("level");
+    return { ...(q ? { q } : {}), ...(tags ? { tags } : {}), ...(level ? { level } : {}) };
   },
   component: ListPage,
 });
@@ -62,31 +58,6 @@ const roleIcons: Record<string, { light: string; dark: string }> = {
   dev: { light: code, dark: codeDark },
   trial: { light: userLock, dark: userLockDark },
 };
-
-const difficultyFaces: Record<Difficulty, string> = {
-  Auto: auto.url,
-  Easy: easy.url,
-  Normal: normal.url,
-  Hard: hard.url,
-  Harder: harder.url,
-  Insane: insane.url,
-  "Easy Demon": demonEasy.url,
-  "Medium Demon": demonMedium.url,
-  "Hard Demon": demonHard.url,
-  "Insane Demon": demonInsane.url,
-  "Extreme Demon": demonExtreme.url,
-};
-
-function DifficultyFace({ difficulty }: { difficulty: Difficulty }) {
-  return (
-    <img
-      className="difficulty-face"
-      src={difficultyFaces[difficulty]}
-      alt={difficulty}
-      title={difficulty}
-    />
-  );
-}
 
 /** Matches the closing transition of the level panel in src/styles.css. */
 const CLOSE_MS = 400;
@@ -155,17 +126,59 @@ function ListPage() {
   const { averageSkill } = getLeaderboard();
   // `selected` is the highlighted row (none while browsing just the list);
   // `shown` is the level in the detail panel, kept while it slides away.
-  const [selected, setSelected] = useState<number | null>(0);
-  const [shown, setShown] = useState(0);
-  const [detailMounted, setDetailMounted] = useState(true);
-  const { q = "" } = Route.useSearch();
+  const { q = "", tags: tagParam = "", level: levelParam } = Route.useSearch();
   const navigate = Route.useNavigate();
+  const opened = levelParam ? list.findIndex((entry) => entry.level?.path === levelParam) : -1;
+  const start = opened === -1 ? 0 : opened;
+  const [selected, setSelected] = useState<number | null>(start);
+  const [shown, setShown] = useState(start);
+  const [detailMounted, setDetailMounted] = useState(true);
   const [query, setQuery] = useState(q);
+  const [activeTags, setActiveTags] = useState(() =>
+    tagParam
+      .split(",")
+      .map((tag) => tag.trim())
+      .filter(Boolean),
+  );
+  const [pickingTags, setPickingTags] = useState(false);
+  const allTags = getAllTags();
+
+  const sync = (nextQuery: string, nextTags: string[]) => {
+    void navigate({
+      to: ".",
+      search: {
+        ...(nextQuery.trim() ? { q: nextQuery } : {}),
+        ...(nextTags.length > 0 ? { tags: nextTags.join(",") } : {}),
+      },
+      replace: true,
+    });
+  };
 
   const onSearch = (value: string) => {
     setQuery(value);
-    void navigate({ to: ".", search: value.trim() ? { q: value } : {}, replace: true });
+    sync(value, activeTags);
   };
+
+  const hasTag = (name: string) =>
+    activeTags.some((tag) => tag.toLowerCase() === name.toLowerCase());
+
+  const toggleTag = (name: string) => {
+    const next = hasTag(name)
+      ? activeTags.filter((tag) => tag.toLowerCase() !== name.toLowerCase())
+      : [...activeTags, name];
+    setActiveTags(next);
+    sync(query, next);
+  };
+
+  const clearTags = () => {
+    setActiveTags([]);
+    sync(query, []);
+  };
+
+  // A level opened from another page may sit far down the list.
+  useEffect(() => {
+    document.querySelector(".pick-item.is-active")?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   const toggle = (i: number) => {
     if (selected === i) {
@@ -189,11 +202,9 @@ function ListPage() {
   const visible = list
     .map((entry, i) => ({ entry, i }))
     .filter(({ entry }) => {
-      if (!entry.level) return entry.error.toLowerCase().includes(needle);
-      return (
-        entry.level.name.toLowerCase().includes(needle) ||
-        (entry.level.tags ?? []).some((tag) => tag.name.toLowerCase().includes(needle))
-      );
+      // The search box looks at names only; tags are picked with the "Add tags" button.
+      if (!entry.level) return activeTags.length === 0 && entry.error.toLowerCase().includes(needle);
+      return entry.level.name.toLowerCase().includes(needle) && levelHasTags(entry.level, activeTags);
     });
 
   const level = list[shown]?.level ?? null;
@@ -206,17 +217,68 @@ function ListPage() {
     <main className={`dl-page page-list${selected === null ? " is-browsing" : ""}`}>
       <div className="list-container pick-panel">
         <div className="pick-search">
-          <label>
-            <Search aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(event) => onSearch(event.currentTarget.value)}
-              placeholder="Search levels or tags..."
-              aria-label="Search levels"
-            />
-            <span className="pick-count">{visible.length}</span>
-          </label>
+          <div className="pick-search-row">
+            <label>
+              <Search aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => onSearch(event.currentTarget.value)}
+                placeholder="Search levels..."
+                aria-label="Search levels"
+              />
+              <span className="pick-count">{visible.length}</span>
+            </label>
+            <button
+              type="button"
+              className="pick-tags-toggle"
+              aria-expanded={pickingTags}
+              onClick={() => setPickingTags((open) => !open)}
+            >
+              <Tags aria-hidden="true" />
+              Add tags
+            </button>
+          </div>
+          {pickingTags ? (
+            <ul className="tags pick-tags" aria-label="Tags to filter by">
+              {allTags.map((tag) => (
+                <li key={tag.name}>
+                  <button
+                    type="button"
+                    className={`tag tag--${tag.kind}${hasTag(tag.name) ? " is-on" : ""}`}
+                    aria-pressed={hasTag(tag.name)}
+                    onClick={() => toggleTag(tag.name)}
+                  >
+                    <TagIcon name={tag.name} />
+                    {tag.name}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {activeTags.length > 0 ? (
+            <ul className="tags pick-tags-active" aria-label="Tags in use">
+              {activeTags.map((name) => (
+                <li key={name}>
+                  <button
+                    type="button"
+                    className="tag is-on"
+                    aria-label={`Remove tag ${name}`}
+                    onClick={() => toggleTag(name)}
+                  >
+                    <TagIcon name={name} />
+                    {name}
+                    <X aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+              <li>
+                <button type="button" className="pick-tags-clear" onClick={clearTags}>
+                  Clear tags
+                </button>
+              </li>
+            </ul>
+          ) : null}
         </div>
         <div className="pick-scroll">
           {visible.length > 0 ? (
@@ -266,7 +328,7 @@ function ListPage() {
               })}
             </ol>
           ) : (
-            <p className="pick-empty">No levels match “{query.trim()}”.</p>
+            <p className="pick-empty">No levels match your search.</p>
           )}
         </div>
       </div>
@@ -301,9 +363,14 @@ function ListPage() {
                     <button
                       type="button"
                       className={`tag tag--${tag.kind}`}
-                      title={`Show every level tagged ${tag.name}`}
-                      onClick={() => onSearch(tag.name)}
+                      title={
+                        hasTag(tag.name)
+                          ? `Stop filtering by ${tag.name}`
+                          : `Show only levels tagged ${tag.name}`
+                      }
+                      onClick={() => toggleTag(tag.name)}
                     >
+                      <TagIcon name={tag.name} />
                       {tag.name}
                     </button>
                   </li>
@@ -318,6 +385,10 @@ function ListPage() {
               <li>
                 <div className="type-title-sm">Average Skill Level</div>
                 <p>{(averageSkill[level.path] ?? 0).toFixed(2)}%</p>
+              </li>
+              <li>
+                <div className="type-title-sm">Enjoyment</div>
+                <p>{level.enjoyment ?? "Unrecorded"}</p>
               </li>
               <li>
                 <div className="type-title-sm">ID</div>

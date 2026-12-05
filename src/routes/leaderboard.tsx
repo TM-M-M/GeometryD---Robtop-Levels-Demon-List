@@ -14,7 +14,7 @@ import {
   Users,
   Zap,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import trophy from "@/assets/gd/trophy-top1.png.asset.json";
 import { getLeaderboard, type CompletionScore } from "@/lib/content";
@@ -34,10 +34,15 @@ export const Route = createFileRoute("/leaderboard")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  // ?board=creators picks the creator leaderboard; ?q= keeps a search in the address.
-  validateSearch: (search: Record<string, unknown>): { q?: string; board?: "creators" } => {
+  // ?board=creators picks the creator leaderboard; ?q= keeps a search in the address;
+  // ?user= opens the board on that player or creator.
+  validateSearch: (
+    search: Record<string, unknown>,
+  ): { q?: string; board?: "creators"; user?: string } => {
     const q = search["q"];
+    const user = search["user"];
     return {
+      ...(typeof user === "string" && user ? { user } : {}),
       ...(search["board"] === "creators" ? { board: "creators" as const } : {}),
       ...(typeof q === "string" && q ? { q } : {}),
     };
@@ -96,10 +101,15 @@ function LevelGroup({
 
 function LeaderboardPage() {
   const { leaderboard, creators, errors } = getLeaderboard();
-  const { q = "", board } = Route.useSearch();
+  const { q = "", board, user = "" } = Route.useSearch();
   const isCreators = board === "creators";
   const navigate = Route.useNavigate();
-  const [selectedUser, setSelectedUser] = useState("");
+  const [selectedUser, setSelectedUser] = useState(user);
+
+  // Someone opened from another page may sit far down the board.
+  useEffect(() => {
+    document.querySelector(".pick-item.is-active")?.scrollIntoView({ block: "nearest" });
+  }, []);
   const [query, setQuery] = useState(q);
   // Numbers follow the visitor's own number format once the page is live in their browser.
   const hydrated = useHydrated();
@@ -122,7 +132,7 @@ function LeaderboardPage() {
     .filter(({ row }) => row.user.toLowerCase().includes(needle));
 
   // Whoever was picked on this board, or its #1 when nobody was.
-  const found = rows.findIndex((row) => row.user === selectedUser);
+  const found = rows.findIndex((row) => row.user.toLowerCase() === selectedUser.toLowerCase());
   const selectedIndex = found === -1 ? 0 : found;
   const activeUser = rows[selectedIndex]?.user;
   const player = isCreators ? undefined : leaderboard[selectedIndex];

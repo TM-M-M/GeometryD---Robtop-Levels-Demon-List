@@ -129,6 +129,8 @@
   --tag-award: oklch(0.58 0.14 85);
   --tag-featured: oklch(0.58 0.14 230);
   --tag-top: oklch(0.55 0.21 25);
+  /* Discord's own blurple, for the "Join the discord" button */
+  --discord: oklch(0.55 0.2 275);
   --hot: oklch(0.62 0.17 50);
   --subtle: oklch(0.738 0 0);
   --success: oklch(0.6746 0.193 148.44);
@@ -1548,6 +1550,449 @@
       padding-right: 2rem;
       padding-block: 2rem;
       align-self: stretch;
+    }
+  }
+}
+
+@layer components {
+  /* ---------- Tag symbols and the tag picker ---------- */
+  .dl-page .tag svg {
+    width: 1em;
+    height: 1em;
+    flex-shrink: 0;
+  }
+  .dl-page .tag.is-on {
+    border-color: var(--primary);
+    background-color: color-mix(in oklab, var(--primary) 28%, transparent);
+  }
+  .pick-search-row {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .pick-search-row label {
+    flex: 1;
+    min-width: 0;
+  }
+  .pick-tags-toggle {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.9rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      background-color 150ms ease;
+  }
+  .pick-tags-toggle:hover,
+  .pick-tags-toggle[aria-expanded="true"] {
+    border-color: var(--primary);
+    background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+  }
+  .pick-search .pick-tags-toggle svg {
+    color: inherit;
+  }
+  .pick-search .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+  }
+  .pick-search .pick-tags {
+    max-height: 13rem;
+    overflow-y: auto;
+    padding: 0.6rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+    scrollbar-width: thin;
+  }
+  .pick-search .tag {
+    padding: 0.25rem 0.65rem;
+    font-size: 0.8125rem;
+    background-color: var(--background);
+  }
+  .pick-search .tag svg {
+    width: 1em;
+    height: 1em;
+    color: inherit;
+  }
+  .pick-tags-clear {
+    padding: 0.25rem 0.5rem;
+    border: none;
+    background: transparent;
+    color: var(--subtle);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    text-decoration: underline;
+  }
+
+  /* ---------- Home page ---------- */
+  .dl-page.page-home {
+    display: block;
+    overflow-y: auto;
+  }
+  .page-home .home-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 3rem;
+    width: min(64rem, 100% - 4rem);
+    margin-inline: auto;
+    padding-block: 3rem 4rem;
+  }
+  .page-home .home-hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+  .page-home .home-hero h1 {
+    font-size: clamp(6rem, 16vw, 11rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    background: linear-gradient(180deg, var(--foreground) 30%, var(--primary-text));
+    background-clip: text;
+    color: transparent;
+  }
+  .page-home .home-hero > p {
+    color: var(--subtle);
+    font-size: 1.125rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+  }
+  .page-home .home-actions,
+  .page-home .feature-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .page-home .home-actions {
+    margin-top: 1rem;
+  }
+  .page-home .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.85rem 1.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+  .page-home .btn svg,
+  .page-home .btn img {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+  .page-home .btn--discord {
+    background-color: var(--discord);
+    color: oklch(1 0 0);
+  }
+  .page-home .home-section {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .page-home .home-empty {
+    padding: 2rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+    color: var(--subtle);
+    text-align: center;
+  }
+
+  /* Featured carousel */
+  .page-home .carousel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  @keyframes slide-swipe {
+    from {
+      opacity: 0;
+      transform: translateX(3rem);
+    }
+  }
+  .page-home .carousel-slide {
+    animation: slide-swipe 450ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page-home .feature {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .page-home .feature-media {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: flex-end;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 1rem;
+    border: 1px solid var(--border);
+    background-color: var(--accent);
+    box-shadow: var(--elevation);
+  }
+  .page-home .feature-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .page-home .feature-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, oklch(0 0 0 / 10%) 25%, oklch(0 0 0 / 88%));
+  }
+  .page-home .feature-text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.9rem;
+    width: 100%;
+    padding: 2rem;
+    color: oklch(1 0 0);
+  }
+  .page-home .feature-kind {
+    padding: 0.3rem 0.8rem;
+    border-radius: 999px;
+    background-color: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .page-home .feature-text h3 {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 3rem;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    color: var(--top-rank-bright);
+  }
+  .page-home .feature-rank {
+    color: var(--banner-rank);
+  }
+  .page-home .feature-text .difficulty-face {
+    height: 2.75rem;
+  }
+  .page-home .feature-by {
+    font-size: 1.125rem;
+    color: oklch(1 0 0 / 85%);
+  }
+  .page-home .feature-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+  /* Tags sit over the picture, so they keep the dark-mode colors in both themes. */
+  .page-home .feature-tags .tag {
+    --tag-color: oklch(1 0 0);
+    padding: 0.5rem 1.1rem;
+    font-size: 1.125rem;
+    line-height: 1.5rem;
+    background-color: oklch(0 0 0 / 55%);
+    border-color: oklch(1 0 0 / 25%);
+    backdrop-filter: blur(6px);
+  }
+  .page-home .feature-tags .tag--award {
+    --tag-color: oklch(0.88 0.17 95);
+  }
+  .page-home .feature-tags .tag--featured {
+    --tag-color: oklch(0.82 0.13 220);
+  }
+  .page-home .feature-tags .tag--top {
+    --tag-color: oklch(0.74 0.18 25);
+  }
+  .page-home .feature-tags .tag:not(.tag--plain) {
+    background-color: color-mix(in oklab, var(--tag-color) 22%, oklch(0 0 0 / 60%));
+  }
+  .page-home .carousel-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+  .page-home .round-btn {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+    color: var(--foreground);
+    cursor: pointer;
+    transition:
+      border-color 150ms ease,
+      transform 150ms ease;
+  }
+  .page-home .round-btn:hover {
+    border-color: var(--primary);
+    transform: translateY(-1px);
+  }
+  .page-home .round-btn svg {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .page-home .carousel-dots {
+    display: flex;
+    gap: 0.5rem;
+  }
+  .page-home .carousel-dots button {
+    width: 0.65rem;
+    height: 0.65rem;
+    padding: 0;
+    border: none;
+    border-radius: 999px;
+    background-color: color-mix(in oklab, var(--foreground) 25%, transparent);
+    cursor: pointer;
+    transition:
+      width 200ms ease,
+      background-color 200ms ease;
+  }
+  .page-home .carousel-dots button.is-on {
+    width: 1.75rem;
+    background-color: var(--primary-text);
+  }
+
+  /* Top players */
+  .page-home .top-players {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 0.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--accent);
+    border: 1px solid var(--border);
+  }
+  .page-home .top-player {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr) auto 8rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 0.5rem;
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 500;
+    transition:
+      background-color 150ms ease,
+      transform 200ms ease;
+  }
+  .page-home .top-player:hover {
+    background-color: color-mix(in oklab, var(--foreground) 7%, transparent);
+    transform: translateX(4px);
+  }
+  .page-home .top-player-rank {
+    font-weight: 700;
+    color: var(--primary-text);
+  }
+  .page-home .top-player-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .page-home .top-player.is-first .top-player-rank,
+  .page-home .top-player.is-first .top-player-name {
+    color: var(--top-rank);
+    font-weight: 700;
+  }
+  .page-home .top-player-score,
+  .page-home .top-player-skill {
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .page-home .top-player-skill {
+    color: var(--subtle);
+    font-size: 15px;
+  }
+
+  /* Run videos */
+  .page-home .runs {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .page-home .run-strip {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-block: 0.25rem;
+  }
+  .page-home .run-strip > li {
+    flex: 0 0 15rem;
+    scroll-snap-align: start;
+  }
+  .page-home .run {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    font-family: var(--font-display);
+  }
+  .page-home .run-thumb {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    border: 1px solid var(--border);
+    background-color: var(--accent);
+  }
+  .page-home .run-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 300ms ease;
+  }
+  .page-home .run:hover .run-thumb img {
+    transform: scale(1.05);
+  }
+  .page-home .run-percent {
+    position: absolute;
+    right: 0.5rem;
+    bottom: 0.5rem;
+    padding: 0.1rem 0.5rem;
+    border-radius: 999px;
+    background-color: oklch(0 0 0 / 75%);
+    color: oklch(1 0 0);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .page-home .run-user {
+    font-weight: 700;
+  }
+  .page-home .run-level {
+    color: var(--subtle);
+    font-size: 0.875rem;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .page-home .carousel-slide {
+      animation: none;
     }
   }
 }
